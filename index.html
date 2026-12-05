@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="manifest" id="pwaManifestLink">
     <link rel="apple-touch-icon" id="appleTouchIconLink">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.3)</title>
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.4)</title>
     <style>
         /* ==========================================================================
            100% PURE CSS NỘI TUYẾN — PWA APP & RESPONSIVE (WINDOWS, IPHONE, ANDROID)
@@ -706,7 +706,7 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge">V1.3</span>
+                        <span class="version-badge">V1.4</span>
                         <button type="button" id="cloudSyncPill" onclick="openFirebaseConfigModal()" title="Nhấp để xem hoặc cấu hình kết nối Firebase Cloud" style="background:rgba(245,158,11,0.25); border:1px solid rgba(253,224,71,0.55); color:#fde68a; font-size:10.5px; padding:2px 9px; border-radius:999px; font-weight:700;">☁️ Đang kiểm tra Firebase...</button>
                     </div>
                 </div>
@@ -1672,7 +1672,7 @@
             }
         } catch (err) {}
 
-        var APP_VERSION_STEPS = ["V0.1", "V0.2", "V0.3", "V0.4", "V0.5", "V0.6", "V0.7", "V0.8", "V0.9", "V1.0", "V1.1", "V1.2", "V1.3"];
+        var APP_VERSION_STEPS = ["V0.1", "V0.2", "V0.3", "V0.4", "V0.5", "V0.6", "V0.7", "V0.8", "V0.9", "V1.0", "V1.1", "V1.2", "V1.3", "V1.4"];
         window.appState = appState;
 
         function getNextAppVersion(curVer) {
@@ -1701,9 +1701,14 @@
             }
 
             var baseUrl = window.pushServerUrl.replace(/\/+$/, "");
-            return fetch(baseUrl + "/api/vapid-public-key", { cache: "no-store" })
+            // Đánh thức máy chủ Render (nếu đang ngủ) trước khi lấy VAPID public key
+            return fetch(baseUrl + "/", { cache: "no-store" })
+                .catch(function() { return null; })
+                .then(function() {
+                    return fetch(baseUrl + "/api/vapid-public-key", { cache: "no-store" });
+                })
                 .then(function(res) {
-                    if (!res.ok) throw new Error("Không lấy được VAPID key (HTTP " + res.status + ")");
+                    if (!res || !res.ok) throw new Error("Không lấy được VAPID key (HTTP " + (res ? res.status : 0) + ")");
                     return res.json();
                 })
                 .then(function(data) {
@@ -1753,6 +1758,32 @@
                     showZaloToast("Lỗi đăng ký Push nền", err && err.message ? err.message : "Không kết nối được máy chủ đẩy.");
                     return false;
                 });
+        }
+
+        function dispatchPushToServer(title, body) {
+            if (!window.pushServerUrl) return;
+            var baseUrl = window.pushServerUrl.replace(/\/+$/, "");
+            var targetScopeUrl = (swRegistrationObj && swRegistrationObj.scope) ? swRegistrationObj.scope : "./";
+            fetch(baseUrl + "/api/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                keepalive: true,
+                body: JSON.stringify({
+                    title: title,
+                    body: body,
+                    roomId: window.customFirebaseRoomId || "p-chiet-dong-goi-main",
+                    url: targetScopeUrl
+                })
+            })
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+                if (data && typeof data.sentCount === "number") {
+                    showZaloToast("Đã gửi Push tới " + data.sentCount + " thiết bị", body);
+                }
+            })
+            .catch(function() {
+                showZaloToast("Đang gửi thông báo đẩy...", "Nếu máy chủ Render đang ngủ có thể mất vài giây.");
+            });
         }
 
         function dispatchPushToServer(title, body) {
