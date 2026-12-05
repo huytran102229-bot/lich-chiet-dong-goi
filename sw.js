@@ -46,7 +46,7 @@ self.addEventListener("push", function(event) {
             tag: payload.tag || "pcdg_schedule_push",
             renotify: true,
             vibrate: [200, 100, 200],
-            data: { url: payload.url || "./" }
+            data: { url: payload.url || self.registration.scope || "./" }
         })
     );
 });
@@ -55,7 +55,7 @@ self.addEventListener("notificationclick", function(event) {
     var targetUrl =
         event.notification && event.notification.data && event.notification.data.url
             ? event.notification.data.url
-            : "./";
+            : (self.registration && self.registration.scope ? self.registration.scope : "./");
     event.notification.close();
 
     event.waitUntil(

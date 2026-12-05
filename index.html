@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="manifest" id="pwaManifestLink">
     <link rel="apple-touch-icon" id="appleTouchIconLink">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.0)</title>
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.1)</title>
     <style>
         /* ==========================================================================
            100% PURE CSS NỘI TUYẾN — PWA APP & RESPONSIVE (WINDOWS, IPHONE, ANDROID)
@@ -706,7 +706,7 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge">V1.0</span>
+                        <span class="version-badge">V1.1</span>
                         <button type="button" id="cloudSyncPill" onclick="openFirebaseConfigModal()" title="Nhấp để xem hoặc cấu hình kết nối Firebase Cloud" style="background:rgba(245,158,11,0.25); border:1px solid rgba(253,224,71,0.55); color:#fde68a; font-size:10.5px; padding:2px 9px; border-radius:999px; font-weight:700;">☁️ Đang kiểm tra Firebase...</button>
                     </div>
                 </div>
@@ -1366,15 +1366,22 @@
 
         function registerDeviceWithPushServer() {
             if (!window.pushServerUrl) return;
-            if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+                showZaloToast("Thiết bị không hỗ trợ Push nền", "Hãy mở link qua Safari và bấm Thêm vào Màn hình chính (iOS 16.4+).");
+                return;
+            }
             if (!("Notification" in window) || Notification.permission !== "granted") return;
 
             var baseUrl = window.pushServerUrl.replace(/\/+$/, "");
             fetch(baseUrl + "/api/vapid-public-key")
-                .then(function(res) { return res.json(); })
+                .then(function(res) {
+                    if (!res.ok) throw new Error("Không lấy được VAPID key");
+                    return res.json();
+                })
                 .then(function(data) {
-                    if (!data || !data.publicKey) return null;
+                    if (!data || !data.publicKey) throw new Error("Thiếu publicKey");
                     return navigator.serviceWorker.ready.then(function(reg) {
+                        swRegistrationObj = reg;
                         return reg.pushManager.getSubscription().then(function(sub) {
                             if (sub) return sub;
                             return reg.pushManager.subscribe({
@@ -1385,7 +1392,7 @@
                     });
                 })
                 .then(function(subscription) {
-                    if (!subscription) return;
+                    if (!subscription) throw new Error("Không tạo được subscription");
                     return fetch(baseUrl + "/api/subscribe", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -1398,9 +1405,17 @@
                     });
                 })
                 .then(function(resp) {
-                    if (resp && resp.ok) updatePushServerStatusUI();
+                    if (!resp || !resp.ok) throw new Error("Lỗi lưu thiết bị lên máy chủ đẩy");
+                    return resp.json();
                 })
-                .catch(function() {});
+                .then(function(info) {
+                    updatePushServerStatusUI();
+                    showZaloToast("Đã kết nối máy chủ đẩy", "Thiết bị đã đăng ký nhận thông báo nền (" + (info.totalDevices || 1) + " thiết bị).");
+                })
+                .catch(function(err) {
+                    updatePushServerStatusUI();
+                    showZaloToast("Chưa đăng ký được Push nền", err && err.message ? err.message : "Hãy kiểm tra lại Safari / Màn hình chính.");
+                });
         }
 
         function dispatchPushToServer(title, body) {
