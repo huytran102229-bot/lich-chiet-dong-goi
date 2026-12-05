@@ -39,13 +39,10 @@ self.addEventListener("push", function(event) {
     }
 
     event.waitUntil(
-        self.registration.showNotification(payload.title, {
-            body: payload.body,
-            icon: DEFAULT_ICON_SVG,
-            badge: DEFAULT_ICON_SVG,
+        self.registration.showNotification(payload.title || "P. Chiết – Đóng Gói", {
+            body: payload.body || "Có cập nhật mới về lịch làm việc.",
             tag: payload.tag || "pcdg_schedule_push",
             renotify: true,
-            vibrate: [200, 100, 200],
             data: { url: payload.url || self.registration.scope || "./" }
         })
     );
