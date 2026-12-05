@@ -1710,9 +1710,10 @@
                     if (!data || !data.publicKey) throw new Error("Máy chủ đẩy không trả về publicKey");
                     return navigator.serviceWorker.ready.then(function(reg) {
                         swRegistrationObj = reg;
+                        var appServerKey = urlBase64ToUint8Array(String(data.publicKey).trim());
                         var ensureSubPromise = reg.pushManager.getSubscription().then(function(oldSub) {
                             if (oldSub && forceResubscribe) {
-                                return oldSub.unsubscribe().then(function() { return null; });
+                                return oldSub.unsubscribe().then(function() { return null; }).catch(function() { return null; });
                             }
                             return oldSub;
                         });
@@ -1720,7 +1721,7 @@
                             if (sub) return sub;
                             return reg.pushManager.subscribe({
                                 userVisibleOnly: true,
-                                applicationServerKey: urlBase64ToUint8Array(data.publicKey)
+                                applicationServerKey: appServerKey
                             });
                         });
                     });
