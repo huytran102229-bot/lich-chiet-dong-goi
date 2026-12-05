@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="manifest" id="pwaManifestLink">
     <link rel="apple-touch-icon" id="appleTouchIconLink">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.2)</title>
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.3)</title>
     <style>
         /* ==========================================================================
            100% PURE CSS NỘI TUYẾN — PWA APP & RESPONSIVE (WINDOWS, IPHONE, ANDROID)
@@ -706,7 +706,7 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge">V1.2</span>
+                        <span class="version-badge">V1.3</span>
                         <button type="button" id="cloudSyncPill" onclick="openFirebaseConfigModal()" title="Nhấp để xem hoặc cấu hình kết nối Firebase Cloud" style="background:rgba(245,158,11,0.25); border:1px solid rgba(253,224,71,0.55); color:#fde68a; font-size:10.5px; padding:2px 9px; border-radius:999px; font-weight:700;">☁️ Đang kiểm tra Firebase...</button>
                     </div>
                 </div>
@@ -1666,15 +1666,13 @@
                     if (ev && ev.data && ev.data.type === "SYNC_STATE" && ev.data.state) {
                         appState = ev.data.state;
                         window.appState = appState;
-                        if (ev.data.toastTitle && typeof window.triggerDevicePushAlert === "function") {
-                            window.triggerDevicePushAlert(ev.data.toastTitle, ev.data.toastBody || "");
-                        }
                         refreshAllUI();
                     }
                 };
             }
         } catch (err) {}
-        var APP_VERSION_STEPS = ["V0.1", "V0.2", "V0.3", "V0.4", "V0.5", "V0.6", "V0.7", "V0.8", "V0.9", "V1.0", "V1.1", "V1.2"];
+
+        var APP_VERSION_STEPS = ["V0.1", "V0.2", "V0.3", "V0.4", "V0.5", "V0.6", "V0.7", "V0.8", "V0.9", "V1.0", "V1.1", "V1.2", "V1.3"];
         window.appState = appState;
 
         function getNextAppVersion(curVer) {
@@ -1688,6 +1686,116 @@
             return "V" + major + "." + (minor + 1);
         }
         window.getNextAppVersion = getNextAppVersion;
+
+        function registerDeviceWithPushServer(forceResubscribe) {
+            if (!window.pushServerUrl) {
+                showZaloToast("Thiếu URL máy chủ đẩy", "Hãy mở biểu tượng ☁️ và nhập link Render máy chủ đẩy.");
+                return Promise.resolve(false);
+            }
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+                showZaloToast("Thiết bị không hỗ trợ Push nền", "Hãy mở link qua Safari và bấm Thêm vào Màn hình chính (iOS 16.4+).");
+                return Promise.resolve(false);
+            }
+            if (!("Notification" in window) || Notification.permission !== "granted") {
+                return Promise.resolve(false);
+            }
+
+            var baseUrl = window.pushServerUrl.replace(/\/+$/, "");
+            return fetch(baseUrl + "/api/vapid-public-key", { cache: "no-store" })
+                .then(function(res) {
+                    if (!res.ok) throw new Error("Không lấy được VAPID key (HTTP " + res.status + ")");
+                    return res.json();
+                })
+                .then(function(data) {
+                    if (!data || !data.publicKey) throw new Error("Máy chủ đẩy không trả về publicKey");
+                    return navigator.serviceWorker.ready.then(function(reg) {
+                        swRegistrationObj = reg;
+                        var ensureSubPromise = reg.pushManager.getSubscription().then(function(oldSub) {
+                            if (oldSub && forceResubscribe) {
+                                return oldSub.unsubscribe().then(function() { return null; });
+                            }
+                            return oldSub;
+                        });
+                        return ensureSubPromise.then(function(sub) {
+                            if (sub) return sub;
+                            return reg.pushManager.subscribe({
+                                userVisibleOnly: true,
+                                applicationServerKey: urlBase64ToUint8Array(data.publicKey)
+                            });
+                        });
+                    });
+                })
+                .then(function(subscription) {
+                    if (!subscription) throw new Error("Không tạo được PushSubscription trên thiết bị");
+                    return fetch(baseUrl + "/api/subscribe", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            subscription: subscription,
+                            roomId: window.customFirebaseRoomId || "p-chiet-dong-goi-main",
+                            userName: currentUser ? currentUser.name : "Thành viên",
+                            deviceLabel: navigator.userAgent.slice(0, 60)
+                        })
+                    });
+                })
+                .then(function(resp) {
+                    if (!resp || !resp.ok) throw new Error("Máy chủ đẩy từ chối lưu thiết bị (HTTP " + (resp ? resp.status : 0) + ")");
+                    return resp.json();
+                })
+                .then(function(info) {
+                    updatePushServerStatusUI();
+                    showZaloToast("Đã đăng ký Push thành công", "Tổng thiết bị trên máy chủ: " + (info.totalDevices || 1));
+                    return true;
+                })
+                .catch(function(err) {
+                    updatePushServerStatusUI();
+                    showZaloToast("Lỗi đăng ký Push nền", err && err.message ? err.message : "Không kết nối được máy chủ đẩy.");
+                    return false;
+                });
+        }
+
+        function dispatchPushToServer(title, body) {
+            if (!window.pushServerUrl) return;
+            var baseUrl = window.pushServerUrl.replace(/\/+$/, "");
+            fetch(baseUrl + "/api/notify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: title,
+                    body: body,
+                    roomId: window.customFirebaseRoomId || "p-chiet-dong-goi-main",
+                    url: window.location.href
+                })
+            })
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+                if (data && typeof data.sentCount === "number") {
+                    showZaloToast("Đã gửi Push tới " + data.sentCount + " thiết bị", body);
+                }
+            })
+            .catch(function() {});
+        }
+
+        function requestSystemNotificationPermission() {
+            if (!("Notification" in window)) {
+                showZaloToast("Trình duyệt chưa hỗ trợ", "Vui lòng mở bằng Safari (iPhone) hoặc Chrome (Android) và Thêm vào Màn hình chính.");
+                return;
+            }
+            Notification.requestPermission().then(function(perm) {
+                updateNotificationPermissionButton();
+                updatePushServerStatusUI();
+                if (perm === "granted") {
+                    registerDeviceWithPushServer(true).then(function() {
+                        triggerDevicePushAlert(
+                            "Đã bật thông báo P. Chiết – Đóng Gói!",
+                            "Thiết bị đã đăng ký nhận thông báo đẩy khi lịch thay đổi hoặc có đơn mới."
+                        );
+                    });
+                } else {
+                    showZaloToast("Chưa cấp quyền thông báo", "Vui lòng cho phép Thông báo trong Cài đặt trình duyệt / điện thoại.");
+                }
+            });
+        }
 
         window.addEventListener("storage", function(e) {
             if (e.key === STORAGE_KEY_STATE && e.newValue) {
