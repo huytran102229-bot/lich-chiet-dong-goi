@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="manifest" id="pwaManifestLink">
     <link rel="apple-touch-icon" id="appleTouchIconLink">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V0.9)</title>
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.0)</title>
     <style>
         /* ==========================================================================
            100% PURE CSS NỘI TUYẾN — PWA APP & RESPONSIVE (WINDOWS, IPHONE, ANDROID)
@@ -706,7 +706,7 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge">V0.9</span>
+                        <span class="version-badge">V1.0</span>
                         <button type="button" id="cloudSyncPill" onclick="openFirebaseConfigModal()" title="Nhấp để xem hoặc cấu hình kết nối Firebase Cloud" style="background:rgba(245,158,11,0.25); border:1px solid rgba(253,224,71,0.55); color:#fde68a; font-size:10.5px; padding:2px 9px; border-radius:999px; font-weight:700;">☁️ Đang kiểm tra Firebase...</button>
                     </div>
                 </div>
@@ -1584,7 +1584,8 @@
                 var manifestObj = {
                     name: "Lịch Làm Việc P. Chiết – Đóng Gói",
                     short_name: "Lịch CĐG",
-                    start_url: ".",
+                    start_url: "./",
+                    scope: "./",
                     display: "standalone",
                     background_color: "#0f172a",
                     theme_color: "#0f172a",
@@ -1597,27 +1598,7 @@
                 if (manLink) manLink.setAttribute("href", "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj)));
 
                 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-                    var swCode =
-                        'self.addEventListener("install", function(e) { self.skipWaiting(); });' +
-                        'self.addEventListener("activate", function(e) { e.waitUntil(self.clients.claim()); });' +
-                        'self.addEventListener("push", function(e) {' +
-                        '  var data = { title: "P. Chiết – Đóng Gói", body: "Có cập nhật mới về lịch làm việc.", url: "/" };' +
-                        '  if (e.data) { try { data = Object.assign(data, e.data.json()); } catch (err) { data.body = e.data.text(); } }' +
-                        '  e.waitUntil(self.registration.showNotification(data.title, {' +
-                        '    body: data.body, icon: "' + iconDataUri + '", badge: "' + iconDataUri + '",' +
-                        '    tag: data.tag || "pcdg_schedule_push", renotify: true, data: { url: data.url || "/" }' +
-                        '  }));' +
-                        '});' +
-                        'self.addEventListener("notificationclick", function(e) {' +
-                        '  var targetUrl = (e.notification && e.notification.data && e.notification.data.url) ? e.notification.data.url : "/";' +
-                        '  e.notification.close();' +
-                        '  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(list) {' +
-                        '    if (list.length > 0) return list[0].focus();' +
-                        '    if (self.clients.openWindow) return self.clients.openWindow(targetUrl);' +
-                        '  }));' +
-                        '});';
-                    var swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
-                    navigator.serviceWorker.register(swUrl).then(function(reg) {
+                    navigator.serviceWorker.register("./sw.js").then(function(reg) {
                         swRegistrationObj = reg;
                         registerDeviceWithPushServer();
                     }).catch(function() {});
