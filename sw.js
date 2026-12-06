@@ -1,15 +1,5 @@
-/* Service Worker vật lý cho Lịch Làm Việc P. Chiết – Đóng Gói (Hỗ trợ Web Push nền trên iOS & Android) */
+/* Service Worker vật lý cho Lịch Làm Việc P. Chiết – Đóng Gói (Hỗ trợ Web Push nền & Badge số thông báo) */
 "use strict";
-
-const DEFAULT_ICON_SVG =
-    "data:image/svg+xml;charset=utf-8," +
-    encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">' +
-        '<rect width="512" height="512" rx="112" fill="#1e3a8a"/>' +
-        '<text x="256" y="255" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="900" font-size="148">CĐG</text>' +
-        '<text x="256" y="345" text-anchor="middle" fill="#93c5fd" font-family="Arial,sans-serif" font-weight="700" font-size="48">LỊCH CA KÍP</text>' +
-        '</svg>'
-    );
 
 self.addEventListener("install", function(event) {
     self.skipWaiting();
@@ -19,12 +9,31 @@ self.addEventListener("activate", function(event) {
     event.waitUntil(self.clients.claim());
 });
 
+async function updateAppBadge(count) {
+    try {
+        if (self.registration && typeof self.registration.setAppBadge === "function") {
+            if (count > 0) {
+                await self.registration.setAppBadge(count);
+            } else if (typeof self.registration.clearAppBadge === "function") {
+                await self.registration.clearAppBadge();
+            }
+        } else if (typeof navigator !== "undefined" && typeof navigator.setAppBadge === "function") {
+            if (count > 0) {
+                await navigator.setAppBadge(count);
+            } else if (typeof navigator.clearAppBadge === "function") {
+                await navigator.clearAppBadge();
+            }
+        }
+    } catch (e) {}
+}
+
 self.addEventListener("push", function(event) {
     var payload = {
         title: "P. Chiết – Đóng Gói",
         body: "Có cập nhật mới về lịch làm việc.",
         url: "./",
-        tag: "pcdg_schedule_push"
+        tag: "pcdg_schedule_push",
+        badgeCount: 1
     };
 
     if (event.data) {
@@ -38,14 +47,29 @@ self.addEventListener("push", function(event) {
         }
     }
 
+    var nextBadge = typeof payload.badgeCount === "number" && payload.badgeCount > 0 ? payload.badgeCount : 1;
+
     event.waitUntil(
-        self.registration.showNotification(payload.title || "P. Chiết – Đóng Gói", {
-            body: payload.body || "Có cập nhật mới về lịch làm việc.",
-            tag: payload.tag || "pcdg_schedule_push",
-            renotify: true,
-            data: { url: payload.url || self.registration.scope || "./" }
-        })
+        Promise.all([
+            self.registration.showNotification(payload.title || "P. Chiết – Đóng Gói", {
+                body: payload.body || "Có cập nhật mới về lịch làm việc.",
+                tag: payload.tag || "pcdg_schedule_push",
+                renotify: true,
+                badge: "./",
+                data: { url: payload.url || self.registration.scope || "./" }
+            }),
+            updateAppBadge(nextBadge)
+        ])
     );
+});
+
+self.addEventListener("message", function(event) {
+    var msg = event && event.data ? event.data : {};
+    if (msg.type === "CLEAR_BADGE") {
+        event.waitUntil(updateAppBadge(0));
+    } else if (msg.type === "SET_BADGE") {
+        event.waitUntil(updateAppBadge(Number(msg.count) || 0));
+    }
 });
 
 self.addEventListener("notificationclick", function(event) {
@@ -56,16 +80,19 @@ self.addEventListener("notificationclick", function(event) {
     event.notification.close();
 
     event.waitUntil(
-        self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(clientList) {
-            for (var i = 0; i < clientList.length; i++) {
-                var client = clientList[i];
-                if ("focus" in client) {
-                    return client.focus();
+        Promise.all([
+            updateAppBadge(0),
+            self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(clientList) {
+                for (var i = 0; i < clientList.length; i++) {
+                    var client = clientList[i];
+                    if ("focus" in client) {
+                        return client.focus();
+                    }
                 }
-            }
-            if (self.clients.openWindow) {
-                return self.clients.openWindow(targetUrl);
-            }
-        })
+                if (self.clients.openWindow) {
+                    return self.clients.openWindow(targetUrl);
+                }
+            })
+        ])
     );
 });
