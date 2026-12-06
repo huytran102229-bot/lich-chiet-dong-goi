@@ -10,10 +10,10 @@
     <meta name="theme-color" content="#0f172a">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.8)</title>
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.9)</title>
     <style>
         /* ==========================================================================
-           100% PURE CSS NỘI TUYẾN — PWA APP & RESPONSIVE (WINDOWS, IPHONE, ANDROID)
+           100% PURE CSS NỘI TUYẾN — GIAO DIỆN V1.8 + TÍNH NĂNG TỔNG HỢP V1.9
            ========================================================================== */
         :root {
             --bg-body: #f1f5f9;
@@ -147,6 +147,22 @@
             padding: 1px 8px;
             border-radius: 999px;
             font-weight: 800;
+        }
+
+        .cloud-pill-btn {
+            background: rgba(245, 158, 11, 0.24);
+            border: 1px solid rgba(253, 224, 71, 0.55);
+            color: #fde68a;
+            font-size: 10.5px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .cloud-pill-btn.connected {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: rgba(110, 231, 183, 0.6);
+            color: #a7f3d0;
         }
 
         .user-controls {
@@ -431,6 +447,62 @@
             border-radius: 999px;
             font-size: 11px;
             font-weight: 800;
+        }
+
+        .sender-showcase {
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border: 1.5px solid #93c5fd;
+            border-left: 5px solid #2563eb;
+            border-radius: 12px;
+            padding: 9px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+        }
+
+        .sender-identity {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .sender-name-label {
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: 0.025em;
+            color: #0f172a;
+        }
+
+        .sender-role-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #1e40af;
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+        }
+
+        .sender-avatar-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+            flex-shrink: 0;
         }
 
         .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -1001,7 +1073,7 @@
     <!-- CONTAINER THÔNG BÁO ĐẨY KIỂU ZALO / FACEBOOK -->
     <div id="zaloToastContainer" class="zalo-toast-container"></div>
 
-    <!-- HEADER CHÍNH -->
+    <!-- HEADER CHÍNH (GIAO DIỆN V1.8 + CÀI ĐẶT CLOUD & CÀI APP V1.9) -->
     <header class="app-header no-print">
         <div class="header-inner">
             <div class="brand-area">
@@ -1009,7 +1081,8 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge">V1.8</span>
+                        <span class="version-badge">V1.9</span>
+                        <button type="button" id="cloudSyncPill" class="cloud-pill-btn" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ Firebase Realtime Database & Push Server">☁️ Cấu hình đồng bộ</button>
                     </div>
                 </div>
             </div>
@@ -1022,8 +1095,8 @@
                 <button type="button" class="btn-header" onclick="openSwitchUserModal()" title="Chuyển sang tài khoản thành viên khác">
                     ⇄ Đổi người
                 </button>
-                <button type="button" class="btn-header" style="background:rgba(16,185,129,0.28); border-color:rgba(110,231,183,0.5);" onclick="openInstallAppModal()" title="Cài đặt thành ứng dụng trên điện thoại">
-                    📲 Cài App ĐT
+                <button type="button" class="btn-header" style="background:rgba(16,185,129,0.28); border-color:rgba(110,231,183,0.5);" onclick="enablePushNotifications()" title="Bật thông báo trên thiết bị">
+                    🔔 Bật thông báo
                 </button>
                 <button type="button" class="notif-btn" onclick="toggleNotifDrawer()" title="Thông báo cập nhật lịch">
                     🔔
@@ -1058,15 +1131,15 @@
                 </button>
             </div>
 
-            <div class="sys-clock-box" title="Ngày hệ thống hiện tại">
+            <div class="sys-clock-box" title="Ngày hệ thống hiện tại (tự động cập nhật theo thời gian thực)">
                 <span>🗓️ Hôm nay:</span>
-                <input type="date" id="systemTodayInput" value="2026-12-01" onchange="onSystemTodayChanged()">
+                <input type="date" id="systemTodayInput" value="2026-12-06" onchange="onManualSystemTodayChanged()">
             </div>
         </div>
     </nav>
 
     <!-- =========================================================================
-         SHEET 1: LỊCH LÀM VIỆC
+         SHEET 1: LỊCH LÀM VIỆC (GIAO DIỆN V1.8)
          ========================================================================= -->
     <main id="view-sheet1" class="container">
         <div class="card no-print" style="padding:10px 12px;">
@@ -1178,8 +1251,11 @@
 
                 <div class="form-group">
                     <label class="form-label">Người đăng ký</label>
-                    <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; font-weight:800;">
-                        <span id="formSenderName">NGUYỄN VĂN TOÀN</span>
+                    <div class="sender-showcase">
+                        <div class="sender-identity">
+                            <span class="sender-avatar-badge">👤</span>
+                            <span id="formSenderName">NGUYỄN VĂN TOÀN</span>
+                        </div>
                         <span id="formSenderCurrentShift" class="status-pill pill-blue">Lịch hiện tại: HC</span>
                     </div>
                 </div>
@@ -1338,6 +1414,39 @@
     </section>
 
     <!-- =========================================================================
+         MODAL CẤU HÌNH ĐỒNG BỘ FIREBASE & PUSH SERVER (TỔNG HỢP TỪ V1.5)
+         ========================================================================= -->
+    <div id="cloudConfigModal" class="modal-backdrop hidden no-print">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-head">
+                <div>
+                    <strong style="font-size:15px;">☁️ Cấu Hình Đồng Bộ Cloud & Push</strong>
+                    <div style="font-size:11px; color:#bfdbfe;">Đồng bộ dữ liệu giữa các thiết bị & gửi thông báo nền</div>
+                </div>
+                <button type="button" onclick="closeCloudConfigModal()" style="background:none; color:#fff; font-size:18px; font-weight:800;">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Firebase Config JSON (Tùy chọn — tự động lưu)</label>
+                    <textarea id="firebaseJsonInput" rows="5" class="input-control" style="width:100%; font-family:monospace; font-size:11.5px;" placeholder='{"apiKey":"...","databaseURL":"https://...firebaseio.com","projectId":"..."}'></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Push Server URL (Tùy chọn — VD: https://your-push-server.onrender.com)</label>
+                    <input type="text" id="pushServerUrlInput" class="input-control" style="width:100%;" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mã phòng đồng bộ (Room ID)</label>
+                    <input type="text" id="cloudRoomIdInput" class="input-control" style="width:100%;" value="p-chiet-dong-goi-main">
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeCloudConfigModal()">Đóng</button>
+                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveCloudConfig()">✓ Lưu cấu hình</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
          MODAL CHỌN NHỮNG NGƯỜI MUỐN XEM
          ========================================================================= -->
     <div id="staffPickerModal" class="modal-backdrop hidden no-print">
@@ -1383,7 +1492,7 @@
                         🔔 Bật quyền thông báo trên thiết bị
                     </button>
                     <div style="font-size:11px; color:#64748b; margin-top:5px;">
-                        Cấp quyền nhận thông báo. Thông báo đẩy từ xa cần máy chủ Push được cấu hình khi triển khai.
+                        Cấp quyền nhận thông báo trực tiếp và đăng ký Web Push khi có cấu hình máy chủ Push.
                     </div>
                 </div>
                 <div id="nativeInstallRow" class="hidden" style="margin-bottom:12px;">
@@ -1555,12 +1664,12 @@
     </div>
 
     <!-- =========================================================================
-         JAVASCRIPT THUẦN 100% — KHÔNG TEMPLATE LITERAL LỒNG GHÉP, KHÔNG ALERT/CONFIRM
+         JAVASCRIPT THUẦN 100% — V1.9 TỔNG HỢP V1.5 & V1.8
          ========================================================================= -->
     <script>
         "use strict";
 
-        // 0. TỰ ĐỘNG KHỞI TẠO ICON & PWA MANIFEST ĐỂ CÀI APP TRÊN ĐIỆN THOẠI
+        // 0. PWA INSTALL, SERVICE WORKER & WEB PUSH / CLOUD CONFIG
         var deferredInstallPrompt = null;
         window.addEventListener("beforeinstallprompt", function(e) {
             e.preventDefault();
@@ -1568,12 +1677,144 @@
             var row = document.getElementById("nativeInstallRow");
             if (row) row.classList.remove("hidden");
         });
-
+        // 0. SERVICE WORKER & WEB PUSH / CLOUD CONFIG
         function initPWAManifestAndIcon() {
             if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
                 navigator.serviceWorker.register("./sw.js")
                     .then(function(reg) { console.log("PWA Service Worker ready:", reg.scope); })
                     .catch(function(err) { console.warn("Không đăng ký được Service Worker:", err); });
+            }
+        }
+
+        function getCloudConfig() {
+            var def = {
+                firebaseJson: "",
+                pushServerUrl: "",
+                roomId: "p-chiet-dong-goi-main"
+            };
+            try {
+                var raw = localStorage.getItem("pc_dg_shift_scheduler_v19_cloud");
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    return Object.assign(def, parsed || {});
+                }
+            } catch (e) {}
+            return def;
+        }
+
+        function updateCloudPillUI() {
+            var cfg = getCloudConfig();
+            var pill = document.getElementById("cloudSyncPill");
+            if (!pill) return;
+            var hasFb = Boolean(String(cfg.firebaseJson || "").trim());
+            var hasPush = Boolean(String(cfg.pushServerUrl || "").trim());
+            if (hasFb || hasPush) {
+                pill.classList.add("connected");
+                pill.innerText = hasFb && hasPush ? "☁️ Cloud + Push sẵn sàng" : (hasFb ? "☁️ Firebase sẵn sàng" : "🔔 Push sẵn sàng");
+            } else {
+                pill.classList.remove("connected");
+                pill.innerText = "☁️ Cấu hình đồng bộ";
+            }
+        }
+
+        function openCloudConfigModal() {
+            var cfg = getCloudConfig();
+            document.getElementById("firebaseJsonInput").value = cfg.firebaseJson || "";
+            document.getElementById("pushServerUrlInput").value = cfg.pushServerUrl || "";
+            document.getElementById("cloudRoomIdInput").value = cfg.roomId || "p-chiet-dong-goi-main";
+            document.getElementById("cloudConfigModal").classList.remove("hidden");
+        }
+
+        function closeCloudConfigModal() {
+            document.getElementById("cloudConfigModal").classList.add("hidden");
+        }
+
+        function saveCloudConfig() {
+            var fbText = document.getElementById("firebaseJsonInput").value.trim();
+            var pushUrl = document.getElementById("pushServerUrlInput").value.trim().replace(/\/+$/, "");
+            var roomId = document.getElementById("cloudRoomIdInput").value.trim() || "p-chiet-dong-goi-main";
+
+            if (fbText) {
+                try {
+                    JSON.parse(fbText);
+                } catch (err) {
+                    showZaloToast("JSON không hợp lệ", "Vui lòng kiểm tra lại định dạng JSON của Firebase Config.");
+                    return;
+                }
+            }
+
+            try {
+                localStorage.setItem("pc_dg_shift_scheduler_v19_cloud", JSON.stringify({
+                    firebaseJson: fbText,
+                    pushServerUrl: pushUrl,
+                    roomId: roomId
+                }));
+            } catch (e) {}
+
+            updateCloudPillUI();
+            closeCloudConfigModal();
+            showZaloToast("Đã lưu cấu hình đồng bộ", "Cấu hình Cloud / Push đã được lưu trên thiết bị này.");
+        }
+
+        function urlBase64ToUint8Array(base64String) {
+            var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+            var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+            var rawData = atob(base64);
+            var outputArray = new Uint8Array(rawData.length);
+            for (var i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        async function subscribeDeviceToPushServer(reg) {
+            var cfg = getCloudConfig();
+            if (!cfg.pushServerUrl || !reg || !reg.pushManager) return;
+            try {
+                var keyRes = await fetch(cfg.pushServerUrl + "/api/vapid-public-key");
+                var keyData = await keyRes.json();
+                if (!keyData || !keyData.publicKey) return;
+
+                var existingSub = await reg.pushManager.getSubscription();
+                var sub = existingSub;
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+                    });
+                }
+
+                await fetch(cfg.pushServerUrl + "/api/subscribe", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        subscription: sub,
+                        roomId: cfg.roomId || "p-chiet-dong-goi-main",
+                        userName: currentUser ? currentUser.name : "Thành viên",
+                        deviceLabel: navigator.userAgent.slice(0, 60)
+                    })
+                });
+            } catch (err) {
+                console.warn("Không thể đăng ký Web Push với máy chủ:", err);
+            }
+        }
+
+        async function triggerRemotePushNotification(title, body) {
+            var cfg = getCloudConfig();
+            if (!cfg.pushServerUrl) return;
+            try {
+                await fetch(cfg.pushServerUrl + "/api/notify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        title: title,
+                        body: body,
+                        roomId: cfg.roomId || "p-chiet-dong-goi-main",
+                        url: "./"
+                    })
+                });
+            } catch (err) {
+                console.warn("Lỗi gửi thông báo đẩy từ xa:", err);
             }
         }
 
@@ -1590,8 +1831,9 @@
                 var permission = await Notification.requestPermission();
                 if (permission === "granted") {
                     var reg = await navigator.serviceWorker.ready;
-                    await reg.showNotification("Lịch làm việc P. Chiết – Đóng Gói", {
-                        body: "Thông báo đã được cấp quyền trên thiết bị này.",
+                    await subscribeDeviceToPushServer(reg);
+                    await reg.showNotification("Lịch làm việc P. Chiết – Đóng Gói (V1.9)", {
+                        body: "Thông báo đã được bật trên thiết bị này.",
                         icon: "./icons/icon-192.png",
                         badge: "./icons/icon-192.png"
                     });
@@ -1603,24 +1845,6 @@
                 console.error(err);
                 showZaloToast("Không thể bật thông báo", String(err.message || err));
             }
-        }
-
-        function openInstallAppModal() {
-            document.getElementById("installAppModal").classList.remove("hidden");
-        }
-
-        function closeInstallAppModal() {
-            document.getElementById("installAppModal").classList.add("hidden");
-        }
-
-        function triggerNativePWAInstall() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.then(function() {
-                deferredInstallPrompt = null;
-                document.getElementById("nativeInstallRow").classList.add("hidden");
-                closeInstallAppModal();
-            });
         }
 
         // 1. DANH SÁCH 18 NHÂN SỰ MẶC ĐỊNH CỦA P. CHIẾT – ĐÓNG GÓI
@@ -1645,9 +1869,9 @@
             { id: 18, name: "HỒ ĐỨC DŨNG",       roleTitle: "NV Vận hành (Kíp C)",           group: "C",    isAdmin: false, isShiftTC: false, subType: "",   annualLeave: 12 }
         ];
 
-        var STORAGE_KEY_STATE  = "pc_dg_shift_scheduler_v17_state";
-        var STORAGE_KEY_USER   = "pc_dg_shift_scheduler_v17_user";
-        var STORAGE_KEY_FILTER = "pc_dg_shift_scheduler_v17_filter";
+        var STORAGE_KEY_STATE  = "pc_dg_shift_scheduler_v19_state";
+        var STORAGE_KEY_USER   = "pc_dg_shift_scheduler_v19_user";
+        var STORAGE_KEY_FILTER = "pc_dg_shift_scheduler_v19_filter";
 
         var currentUser = null;
         var activeSheet = "sheet1";
@@ -1659,6 +1883,8 @@
         var deletingStaffId = null;
         var adminToolsOpen = true;
         var undoStacks = { sheet1: [], sheet2: [], sheet3: [] };
+        var isManualSystemTodayOverride = false;
+        var lastRealTimeDateStr = "";
 
         var staffFilterState = {
             mode: "ALL",
@@ -1676,7 +1902,7 @@
         var syncChannel = null;
         try {
             if ("BroadcastChannel" in window) {
-                syncChannel = new BroadcastChannel("pc_dg_shift_scheduler_v17_chan");
+                syncChannel = new BroadcastChannel("pc_dg_shift_scheduler_v19_chan");
                 syncChannel.onmessage = function(e) {
                     if (e.data && e.data.type === "SYNC_STATE") {
                         appState = e.data.state;
@@ -1712,11 +1938,11 @@
         }
 
         function parseDateStr(str) {
-            var parts = (str || "2026-12-01").split("-");
+            var parts = (str || "2026-12-06").split("-");
             return {
                 year: parseInt(parts[0], 10) || 2026,
                 month: parseInt(parts[1], 10) || 12,
-                day: parseInt(parts[2], 10) || 1
+                day: parseInt(parts[2], 10) || 6
             };
         }
 
@@ -2143,7 +2369,7 @@
         // 4. LƯU TRỮ, ĐỒNG BỘ & TỰ ĐỘNG DỌN LỊCH SỬ QUÁ 3 THÁNG
         function pruneExpiredHistory() {
             var sysInput = document.getElementById("systemTodayInput");
-            var sysToday = (sysInput && sysInput.value) ? sysInput.value : "2026-12-01";
+            var sysToday = (sysInput && sysInput.value) ? sysInput.value : getRealTimeTodayStr();
             var parsed = parseDateStr(sysToday);
             var curTotalMonths = parsed.year * 12 + parsed.month;
 
@@ -2171,6 +2397,10 @@
                         toastBody: toastBody || ""
                     });
                 } catch (e) {}
+            }
+
+            if (broadcast && toastTitle) {
+                triggerRemotePushNotification(toastTitle, toastBody || "");
             }
         }
 
@@ -2202,8 +2432,8 @@
                         senderName: "PHẠM VĂN VIỆT",
                         senderRole: "NV Vận hành (Kíp A)",
                         type: "LEAVE",
-                        targetDate: "2026-12-03",
-                        year: 2026, month: 12, day: 3,
+                        targetDate: "2026-12-08",
+                        year: 2026, month: 12, day: 8,
                         currentShift: "K1",
                         leaveCode: "P",
                         targetShift: "K1",
@@ -2219,8 +2449,8 @@
                         senderName: "NGÔ XUÂN TRƯỜNG",
                         senderRole: "NV Vận hành (Kíp B)",
                         type: "SWAP",
-                        targetDate: "2026-12-05",
-                        year: 2026, month: 12, day: 5,
+                        targetDate: "2026-12-10",
+                        year: 2026, month: 12, day: 10,
                         currentShift: "K2",
                         leaveCode: "P",
                         targetShift: "K1",
@@ -2494,11 +2724,13 @@
                 toggleBtn.classList.add("hidden");
                 adminBox.classList.add("hidden");
             }
-
-            document.getElementById("formSenderName").innerText = currentUser.name + " (" + currentUser.roleTitle + ")";
+            document.getElementById("formSenderName").innerHTML =
+                '<span class="sender-name-label">' + currentUser.name + '</span>' +
+                '<span class="sender-role-badge">' + currentUser.roleTitle + '</span>';
             updateFormShiftPreview();
             updateStaffFilterButtonsUI();
             updateUndoAndRefreshButtonsUI();
+            updateCloudPillUI();
         }
 
         function openSwitchUserModal() {
@@ -2569,7 +2801,7 @@
                 startEl.value = "2026-11-01";
                 endEl.value = "2026-11-30";
             } else if (type === "next7") {
-                var today = document.getElementById("systemTodayInput").value || "2026-12-01";
+                var today = document.getElementById("systemTodayInput").value || getRealTimeTodayStr();
                 var d1 = new Date(today + "T00:00:00");
                 var d2 = new Date(d1);
                 d2.setDate(d2.getDate() + 6);
@@ -3031,7 +3263,6 @@
             // 3. Vẽ TFOOT (Tổng làm & Tổng nghỉ từng ngày thay cho phần tổng ca)
             var tfootHtml = "";
 
-            // Hàng 1: Tổng làm (K1, K2, K3, HC)
             tfootHtml += '<tr>';
             tfootHtml += '<td class="col-sticky-name" style="border-top:2px solid #64748b; color:#1e3a8a; font-weight:800; background:#eff6ff !important;">∑ Tổng làm</td>';
             for (var rIdx2 = 0; rIdx2 < range.length; rIdx2++) {
@@ -3058,7 +3289,6 @@
             }
             tfootHtml += '</tr>';
 
-            // Hàng 2: Tổng nghỉ (N, NB, P)
             tfootHtml += '<tr>';
             tfootHtml += '<td class="col-sticky-name" style="color:#9a3412; font-weight:800; background:#fff7ed !important;">∑ Tổng nghỉ</td>';
             for (var rIdx3 = 0; rIdx3 < range.length; rIdx3++) {
@@ -3210,9 +3440,71 @@
         });
 
         // 9. LOGIC SHEET 2: ĐĂNG KÝ NGÀY NGHỈ & ĐỔI CA + LỊCH SỬ CÁ NHÂN
+        function getRealTimeTodayStr() {
+            var now = new Date();
+            return toDateStr(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        }
+
+        function syncSystemTodayWithRealTime(forceUpdate) {
+            var inputEl = document.getElementById("systemTodayInput");
+            if (!inputEl) return;
+            var realTodayStr = getRealTimeTodayStr();
+
+            if (forceUpdate || !isManualSystemTodayOverride) {
+                var changed = (inputEl.value !== realTodayStr);
+                inputEl.value = realTodayStr;
+                if (changed) {
+                    pruneExpiredHistory();
+                    if (activeSheet === "sheet2") {
+                        renderSheet2();
+                    } else {
+                        var counterEl = document.getElementById("pendingReqCounter");
+                        if (counterEl) {
+                            var pendingCount = appState.requests.filter(function(r) {
+                                return r.targetDate >= realTodayStr && r.status === "PENDING";
+                            }).length;
+                            counterEl.innerText = pendingCount;
+                            counterEl.classList.toggle("hidden", pendingCount === 0);
+                        }
+                    }
+                }
+            }
+            lastRealTimeDateStr = realTodayStr;
+        }
+
+        function onManualSystemTodayChanged() {
+            var inputEl = document.getElementById("systemTodayInput");
+            var realTodayStr = getRealTimeTodayStr();
+            isManualSystemTodayOverride = (inputEl && inputEl.value && inputEl.value !== realTodayStr);
+            onSystemTodayChanged();
+        }
+
         function onSystemTodayChanged() {
             pruneExpiredHistory();
             renderSheet2();
+        }
+
+        function startRealTimeClockSync() {
+            syncSystemTodayWithRealTime(false);
+            setInterval(function() {
+                var currentReal = getRealTimeTodayStr();
+                if (currentReal !== lastRealTimeDateStr) {
+                    isManualSystemTodayOverride = false;
+                    syncSystemTodayWithRealTime(true);
+                } else if (!isManualSystemTodayOverride) {
+                    syncSystemTodayWithRealTime(false);
+                }
+            }, 30000);
+
+            document.addEventListener("visibilitychange", function() {
+                if (!document.hidden) {
+                    syncSystemTodayWithRealTime(false);
+                }
+            });
+
+            window.addEventListener("focus", function() {
+                syncSystemTodayWithRealTime(false);
+            });
         }
 
         function switchSheet2Mode(mode) {
@@ -3247,7 +3539,7 @@
         }
 
         function populateHistoryMonthFilter() {
-            var sysToday = document.getElementById("systemTodayInput").value || "2026-12-01";
+            var sysToday = document.getElementById("systemTodayInput").value || getRealTimeTodayStr();
             var parsed = parseDateStr(sysToday);
             var sel = document.getElementById("historyMonthFilter");
             var prevVal = sel.value || "ALL";
@@ -3283,7 +3575,7 @@
 
         function submitRequestForm() {
             var targetDate = document.getElementById("reqTargetDate").value;
-            var sysToday = document.getElementById("systemTodayInput").value || "2026-12-01";
+            var sysToday = document.getElementById("systemTodayInput").value || getRealTimeTodayStr();
             if (!targetDate) {
                 showZaloToast("Thiếu thông tin", "Vui lòng chọn ngày muốn đăng ký nghỉ hoặc đổi ca.");
                 return;
@@ -3512,7 +3804,7 @@
             populateHistoryMonthFilter();
             updateFormShiftPreview();
 
-            var sysToday = document.getElementById("systemTodayInput").value || "2026-12-01";
+            var sysToday = document.getElementById("systemTodayInput").value || getRealTimeTodayStr();
             var pendingCount = appState.requests.filter(function(r) {
                 return r.targetDate >= sysToday && r.status === "PENDING";
             }).length;
@@ -3854,8 +4146,9 @@
         window.onload = function() {
             initPWAManifestAndIcon();
             loadInitialState();
+            startRealTimeClockSync();
             pruneExpiredHistory();
-            document.getElementById("reqTargetDate").value = "2026-12-03";
+            document.getElementById("reqTargetDate").value = getRealTimeTodayStr();
             refreshAllUI();
         };
     </script>
