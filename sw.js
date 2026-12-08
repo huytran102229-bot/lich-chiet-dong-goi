@@ -1,98 +1,165 @@
-/* Service Worker vật lý cho Lịch Làm Việc P. Chiết – Đóng Gói (Hỗ trợ Web Push nền & Badge số thông báo) */
+/* ============================================================================
+   Service Worker — Lịch Làm Việc P. Chiết – Đóng Gói
+   - Luôn lấy bản mới nhất từ mạng (GitHub) trước, chỉ dùng bản lưu khi mất mạng
+   - Tự kích hoạt bản mới ngay (skipWaiting + clients.claim)
+   - Nhận thông báo đẩy (Web Push), hiện chấm đỏ số thông báo trên icon ứng dụng
+   ============================================================================ */
 "use strict";
 
-self.addEventListener("install", function(event) {
-    self.skipWaiting();
+var SW_VERSION = "2.2";
+var CACHE_NAME = "pcdg-shell-v" + SW_VERSION;
+var META_CACHE = "pcdg-meta";
+var BADGE_KEY = "./__badge_count";
+
+var PRECACHE_URLS = [
+    "./",
+    "./index.html",
+    "./manifest.webmanifest",
+    "./icons/icon-192.png",
+    "./icons/icon-512.png",
+    "./icons/icon-maskable-512.png",
+    "./icons/apple-touch-icon.png"
+];
+
+self.addEventListener("install", function (event) {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then(function (cache) {
+            return Promise.all(PRECACHE_URLS.map(function (u) {
+                return cache.add(new Request(u, { cache: "reload" })).catch(function () {});
+            }));
+        }).then(function () { return self.skipWaiting(); })
+    );
 });
 
-self.addEventListener("activate", function(event) {
-    event.waitUntil(self.clients.claim());
+self.addEventListener("activate", function (event) {
+    event.waitUntil(
+        caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) {
+                if (k !== CACHE_NAME && k !== META_CACHE && k.indexOf("pcdg-shell") === 0) {
+                    return caches.delete(k);
+                }
+                return null;
+            }));
+        }).then(function () { return self.clients.claim(); })
+    );
 });
 
-async function updateAppBadge(count) {
-    try {
-        if (self.registration && typeof self.registration.setAppBadge === "function") {
-            if (count > 0) {
-                await self.registration.setAppBadge(count);
-            } else if (typeof self.registration.clearAppBadge === "function") {
-                await self.registration.clearAppBadge();
+// Network-first: luôn hỏi mạng trước (bỏ qua cache HTTP), lỗi mạng mới dùng bản đã lưu
+self.addEventListener("fetch", function (event) {
+    var req = event.request;
+    if (req.method !== "GET") return;
+
+    var url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;          // Firebase, Push server... đi thẳng
+    if (url.searchParams.has("_v")) return;                    // lượt kiểm tra phiên bản: không cache
+
+    event.respondWith(
+        fetch(req, { cache: "no-cache" }).then(function (res) {
+            if (res && res.ok) {
+                var copy = res.clone();
+                caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); }).catch(function () {});
             }
-        } else if (typeof navigator !== "undefined" && typeof navigator.setAppBadge === "function") {
-            if (count > 0) {
-                await navigator.setAppBadge(count);
-            } else if (typeof navigator.clearAppBadge === "function") {
-                await navigator.clearAppBadge();
-            }
-        }
-    } catch (e) {}
+            return res;
+        }).catch(function () {
+            return caches.match(req).then(function (hit) {
+                if (hit) return hit;
+                if (req.mode === "navigate") {
+                    return caches.match("./index.html").then(function (idx) {
+                        return idx || caches.match("./");
+                    });
+                }
+                return Response.error();
+            });
+        })
+    );
+});
+
+/* ---------- Chấm đỏ số thông báo trên icon ứng dụng ---------- */
+function readBadgeCount() {
+    return caches.open(META_CACHE).then(function (c) {
+        return c.match(BADGE_KEY);
+    }).then(function (r) {
+        return r ? r.text() : "0";
+    }).then(function (t) {
+        var n = parseInt(t, 10);
+        return isNaN(n) ? 0 : n;
+    }).catch(function () { return 0; });
 }
 
-self.addEventListener("push", function(event) {
-    var payload = {
-        title: "P. Chiết – Đóng Gói",
-        body: "Có cập nhật mới về lịch làm việc.",
-        url: "./",
-        tag: "pcdg_schedule_push",
-        badgeCount: 1
-    };
+function writeBadgeCount(n) {
+    return caches.open(META_CACHE).then(function (c) {
+        return c.put(BADGE_KEY, new Response(String(n)));
+    }).catch(function () {});
+}
 
-    if (event.data) {
-        try {
-            var parsed = event.data.json();
-            if (parsed && typeof parsed === "object") {
-                payload = Object.assign(payload, parsed);
-            }
-        } catch (err) {
-            payload.body = event.data.text();
+function applyAppBadge(n) {
+    try {
+        if (self.navigator && typeof self.navigator.setAppBadge === "function") {
+            if (n > 0) return self.navigator.setAppBadge(n).catch(function () {});
+            if (typeof self.navigator.clearAppBadge === "function") return self.navigator.clearAppBadge().catch(function () {});
         }
+    } catch (e) {}
+    return Promise.resolve();
+}
+
+self.addEventListener("push", function (event) {
+    var data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch (e) {
+        data = { body: event.data ? event.data.text() : "" };
     }
+    var title = data.title || "Lịch làm việc P. Chiết – Đóng Gói";
 
-    var nextBadge = typeof payload.badgeCount === "number" && payload.badgeCount > 0 ? payload.badgeCount : 1;
-
-    event.waitUntil(
-        Promise.all([
-            self.registration.showNotification(payload.title || "P. Chiết – Đóng Gói", {
-                body: payload.body || "Có cập nhật mới về lịch làm việc.",
-                tag: payload.tag || "pcdg_schedule_push",
-                renotify: true,
-                badge: "./",
-                data: { url: payload.url || self.registration.scope || "./" }
-            }),
-            updateAppBadge(nextBadge)
-        ])
-    );
+    event.waitUntil((async function () {
+        var count;
+        if (typeof data.badge === "number") {
+            count = data.badge;
+        } else if (typeof data.badgeCount === "number") {
+            count = data.badgeCount;
+        } else {
+            count = (await readBadgeCount()) + 1;
+        }
+        await writeBadgeCount(count);
+        await self.registration.showNotification(title, {
+            body: data.body || "",
+            icon: "./icons/icon-192.png",
+            badge: "./icons/icon-192.png",
+            tag: data.tag || "pcdg-schedule",
+            renotify: true,
+            data: { url: data.url || "./" }
+        });
+        await applyAppBadge(count);
+    })());
 });
 
-self.addEventListener("message", function(event) {
-    var msg = event && event.data ? event.data : {};
-    if (msg.type === "CLEAR_BADGE") {
-        event.waitUntil(updateAppBadge(0));
-    } else if (msg.type === "SET_BADGE") {
-        event.waitUntil(updateAppBadge(Number(msg.count) || 0));
-    }
-});
-
-self.addEventListener("notificationclick", function(event) {
-    var targetUrl =
-        event.notification && event.notification.data && event.notification.data.url
-            ? event.notification.data.url
-            : (self.registration && self.registration.scope ? self.registration.scope : "./");
+self.addEventListener("notificationclick", function (event) {
     event.notification.close();
+    var target = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
 
-    event.waitUntil(
-        Promise.all([
-            updateAppBadge(0),
-            self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(clientList) {
-                for (var i = 0; i < clientList.length; i++) {
-                    var client = clientList[i];
-                    if ("focus" in client) {
-                        return client.focus();
-                    }
-                }
-                if (self.clients.openWindow) {
-                    return self.clients.openWindow(targetUrl);
-                }
-            })
-        ])
-    );
+    event.waitUntil((async function () {
+        await writeBadgeCount(0);
+        await applyAppBadge(0);
+        var list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        for (var i = 0; i < list.length; i++) {
+            var c = list[i];
+            if (c.url.indexOf(self.registration.scope) === 0 && "focus" in c) {
+                return c.focus();
+            }
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(target);
+        return null;
+    })());
+});
+
+self.addEventListener("message", function (event) {
+    var msg = event.data || {};
+    if (msg.type === "CLEAR_BADGE") {
+        event.waitUntil(writeBadgeCount(0).then(function () { return applyAppBadge(0); }));
+    } else if (msg.type === "SET_BADGE") {
+        var n = Number(msg.count) || 0;
+        event.waitUntil(writeBadgeCount(n).then(function () { return applyAppBadge(n); }));
+    } else if (msg.type === "SKIP_WAITING") {
+        self.skipWaiting();
+    }
 });

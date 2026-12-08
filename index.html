@@ -9,11 +9,14 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0f172a">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V1.9)</title>
+    <meta name="application-name" content="Lịch P. Chiết-Đóng Gói">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.2)</title>
     <style>
         /* ==========================================================================
-           100% PURE CSS NỘI TUYẾN — GIAO DIỆN V1.8 + TÍNH NĂNG TỔNG HỢP V1.9
+           100% PURE CSS NỘI TUYẾN — GIAO DIỆN V1.8 + TÍNH NĂNG TỔNG HỢP (xem số phiên bản ở APP_VERSION)
            ========================================================================== */
         :root {
             --bg-body: #f1f5f9;
@@ -1093,6 +1096,29 @@
             overflow: hidden;
         }
 
+        .update-banner {
+            position: fixed;
+            left: 50%;
+            bottom: 16px;
+            transform: translateX(-50%);
+            z-index: 130;
+            background: #0f172a;
+            color: #fff;
+            border: 1px solid #3b82f6;
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-lg);
+            max-width: calc(100vw - 24px);
+            font-size: 13px;
+        }
+
+        .version-badge-btn {
+            cursor: pointer;
+        }
+
         @media print {
             .no-print { display: none !important; }
             .table-scroll { max-height: none !important; overflow: visible !important; }
@@ -1113,7 +1139,7 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge">V1.9</span>
+                        <span class="version-badge version-badge-btn" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản cập nhật mới">V2.2</span>
                         <button type="button" id="cloudSyncPill" class="cloud-pill-btn" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ Firebase Realtime Database & Push Server">☁️ Cấu hình đồng bộ</button>
                     </div>
                 </div>
@@ -1126,6 +1152,9 @@
                 </div>
                 <button type="button" class="btn-header" onclick="openSwitchUserModal()" title="Chuyển sang tài khoản thành viên khác">
                     ⇄ Đổi người
+                </button>
+                <button type="button" id="btnInstallApp" class="btn-header hidden" style="background:rgba(251,191,36,0.28); border-color:rgba(253,224,71,0.55);" onclick="installApp()" title="Cài ứng dụng ra màn hình chính / màn hình máy tính">
+                    📲 Cài ứng dụng
                 </button>
                 <button type="button" class="btn-header" style="background:rgba(16,185,129,0.28); border-color:rgba(110,231,183,0.5);" onclick="enablePushNotifications()" title="Bật thông báo trên thiết bị">
                     🔔 Bật thông báo
@@ -1652,18 +1681,232 @@
         </div>
     </div>
 
+    <!-- BANNER CÓ PHIÊN BẢN MỚI -->
+    <div id="updateBanner" class="update-banner hidden no-print">
+        <span id="updateBannerText">Đã có phiên bản mới.</span>
+        <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:12px;" onclick="hardReloadForUpdate()">Cập nhật ngay</button>
+        <button type="button" onclick="dismissUpdateBanner()" style="background:none; color:#94a3b8; font-size:16px; font-weight:800;">✕</button>
+    </div>
+
+    <!-- MODAL HƯỚNG DẪN CÀI ỨNG DỤNG TRÊN IPHONE / IPAD -->
+    <div id="iosInstallModal" class="modal-backdrop hidden no-print">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-head">
+                <div>
+                    <strong style="font-size:15px;">📲 Cài Ứng Dụng Lên iPhone / iPad</strong>
+                    <div style="font-size:11px; color:#bfdbfe;">Chỉ cần làm 1 lần</div>
+                </div>
+                <button type="button" onclick="closeIosInstallModal()" style="background:none; color:#fff; font-size:18px; font-weight:800;">✕</button>
+            </div>
+            <div class="modal-body" style="font-size:13px; color:#334155; line-height:1.6;">
+                <div>1. Mở trang này bằng <strong>Safari</strong>.</div>
+                <div>2. Bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên hướng lên) ở thanh dưới.</div>
+                <div>3. Kéo xuống, chọn <strong>Thêm vào Màn hình chính</strong>.</div>
+                <div>4. Bấm <strong>Thêm</strong>. Biểu tượng lịch sẽ xuất hiện trên màn hình chính.</div>
+                <div style="margin-top:8px; font-size:12px; color:#64748b;">Muốn nhận thông báo đẩy trên iPhone, hãy mở ứng dụng từ biểu tượng trên màn hình chính rồi bấm "Bật thông báo".</div>
+                <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="closeIosInstallModal()">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
     <!-- =========================================================================
-         JAVASCRIPT THUẦN 100% — V1.9 ĐỒNG BỘ FIREBASE REALTIME + PUSH BADGE
+         JAVASCRIPT THUẦN 100% — ĐỒNG BỘ FIREBASE REALTIME + PUSH BADGE + TỰ CẬP NHẬT
          ========================================================================= -->
     <script>
         "use strict";
 
+        // ======================================================================
+        // PHIÊN BẢN ỨNG DỤNG — CHỈ SỬA Ở ĐÂY. Mỗi lần chỉnh sửa, số này được tăng lên.
+        // Khi đẩy bản mới lên GitHub, mọi máy đang mở sẽ tự phát hiện số này đổi và tự tải lại.
+        // ======================================================================
+        var APP_VERSION = "2.2";
+
+        function compareVersions(a, b) {
+            var pa = String(a).split(".");
+            var pb = String(b).split(".");
+            var n = Math.max(pa.length, pb.length);
+            for (var i = 0; i < n; i++) {
+                var x = parseInt(pa[i], 10) || 0;
+                var y = parseInt(pb[i], 10) || 0;
+                if (x > y) return 1;
+                if (x < y) return -1;
+            }
+            return 0;
+        }
+
+        function applyVersionToUI() {
+            var badge = document.getElementById("appVersionBadge");
+            if (badge) badge.innerText = "V" + APP_VERSION;
+            document.title = "Lịch Làm Việc P. Chiết – Đóng Gói (V" + APP_VERSION + ")";
+        }
+
+        var updateBannerDismissed = false;
+
+        function dismissUpdateBanner() {
+            updateBannerDismissed = true;
+            var b = document.getElementById("updateBanner");
+            if (b) b.classList.add("hidden");
+        }
+
+        function showUpdateBanner(newVer) {
+            if (updateBannerDismissed) return;
+            var b = document.getElementById("updateBanner");
+            var t = document.getElementById("updateBannerText");
+            if (t) t.innerText = "Đã có phiên bản mới V" + newVer + " (bạn đang dùng V" + APP_VERSION + ").";
+            if (b) b.classList.remove("hidden");
+        }
+
+        async function hardReloadForUpdate() {
+            try {
+                if ("serviceWorker" in navigator) {
+                    var reg = await navigator.serviceWorker.getRegistration();
+                    if (reg) await reg.update();
+                }
+            } catch (e) {}
+            try {
+                if ("caches" in window) {
+                    var keys = await caches.keys();
+                    await Promise.all(keys.filter(function(k) { return k.indexOf("pcdg-shell") === 0; }).map(function(k) { return caches.delete(k); }));
+                }
+            } catch (e) {}
+            location.reload();
+        }
+
+        function isSafeToAutoReload() {
+            var modals = document.querySelectorAll(".modal-backdrop");
+            for (var i = 0; i < modals.length; i++) {
+                if (!modals[i].classList.contains("hidden")) return false;
+            }
+            var reason = document.getElementById("reqReasonText");
+            if (reason && reason.value.trim()) return false;
+            if (editingReqId) return false;
+            return true;
+        }
+
+        async function checkForNewVersion(manual) {
+            try {
+                var res = await fetch("./index.html?_v=" + Date.now(), { cache: "no-store" });
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                var txt = await res.text();
+                var m = txt.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+                if (!m) throw new Error("Không đọc được số phiên bản");
+                var remoteVer = m[1];
+
+                if (compareVersions(remoteVer, APP_VERSION) > 0) {
+                    var lastTry = "";
+                    try { lastTry = sessionStorage.getItem("pcdg_reload_for") || ""; } catch (e) {}
+                    if (lastTry === remoteVer && !manual) {
+                        showUpdateBanner(remoteVer);
+                        return;
+                    }
+                    if (!manual && isSafeToAutoReload()) {
+                        try { sessionStorage.setItem("pcdg_reload_for", remoteVer); } catch (e) {}
+                        showZaloToast("Đang cập nhật lên V" + remoteVer, "Có phiên bản mới, ứng dụng sẽ tự tải lại sau giây lát.");
+                        setTimeout(hardReloadForUpdate, 1800);
+                    } else {
+                        try { sessionStorage.setItem("pcdg_reload_for", remoteVer); } catch (e) {}
+                        updateBannerDismissed = false;
+                        showUpdateBanner(remoteVer);
+                    }
+                } else if (manual) {
+                    showZaloToast("Đang dùng bản mới nhất", "Bạn đang dùng phiên bản V" + APP_VERSION + ".");
+                }
+            } catch (err) {
+                if (manual) {
+                    showZaloToast("Không kiểm tra được cập nhật", "Hãy kiểm tra kết nối mạng và thử lại.");
+                }
+            }
+        }
+
+        function startAutoUpdateChecker() {
+            applyVersionToUI();
+            if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+
+            setTimeout(function() { checkForNewVersion(false); }, 4000);
+            setInterval(function() {
+                if (!document.hidden) checkForNewVersion(false);
+            }, 120000);
+            document.addEventListener("visibilitychange", function() {
+                if (!document.hidden) checkForNewVersion(false);
+            });
+            window.addEventListener("focus", function() {
+                checkForNewVersion(false);
+            });
+        }
+
+        // ======================================================================
+        // CÀI ỨNG DỤNG (PWA): Windows / macOS / Android qua nút bên dưới, iPhone qua hướng dẫn
+        // ======================================================================
+        var deferredInstallPrompt = null;
+
+        function isStandaloneMode() {
+            return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+        }
+
+        function isIOSDevice() {
+            return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        }
+
+        function updateInstallButtonUI() {
+            var btn = document.getElementById("btnInstallApp");
+            if (!btn) return;
+            var show = !isStandaloneMode() && (Boolean(deferredInstallPrompt) || isIOSDevice());
+            btn.classList.toggle("hidden", !show);
+        }
+
+        window.addEventListener("beforeinstallprompt", function(e) {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateInstallButtonUI();
+        });
+
+        window.addEventListener("appinstalled", function() {
+            deferredInstallPrompt = null;
+            updateInstallButtonUI();
+            showZaloToast("Đã cài ứng dụng", "Lịch làm việc đã được thêm vào máy của bạn.");
+        });
+
+        async function installApp() {
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                } catch (e) {}
+                deferredInstallPrompt = null;
+                updateInstallButtonUI();
+                return;
+            }
+            if (isIOSDevice()) {
+                document.getElementById("iosInstallModal").classList.remove("hidden");
+                return;
+            }
+            showZaloToast("Cài ứng dụng", "Mở menu trình duyệt (⋮) và chọn 'Cài đặt ứng dụng' hoặc 'Thêm vào màn hình chính'.");
+        }
+
+        function closeIosInstallModal() {
+            document.getElementById("iosInstallModal").classList.add("hidden");
+        }
+
         // 0. SERVICE WORKER & WEB PUSH / FIREBASE CONFIG
+        var swReloadGuard = false;
+
         function initPWAManifestAndIcon() {
             if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-                navigator.serviceWorker.register("./sw.js")
+                var hadController = Boolean(navigator.serviceWorker.controller);
+
+                // Khi service worker mới nắm quyền thì tải lại 1 lần để chạy đúng bản mới
+                navigator.serviceWorker.addEventListener("controllerchange", function() {
+                    if (!hadController || swReloadGuard) return;
+                    if (!isSafeToAutoReload()) return;
+                    swReloadGuard = true;
+                    location.reload();
+                });
+
+                navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
                     .then(function(reg) {
                         console.log("PWA Service Worker ready:", reg.scope);
+                        reg.update().catch(function() {});
+                        setInterval(function() { reg.update().catch(function() {}); }, 5 * 60 * 1000);
                         if ("Notification" in window && Notification.permission === "granted") {
                             subscribeDeviceToPushServer(reg);
                         }
@@ -1987,7 +2230,7 @@
                 if (permission === "granted") {
                     var reg = await navigator.serviceWorker.ready;
                     await subscribeDeviceToPushServer(reg);
-                    await reg.showNotification("Lịch làm việc P. Chiết – Đóng Gói (V1.9)", {
+                    await reg.showNotification("Lịch làm việc P. Chiết – Đóng Gói (V" + APP_VERSION + ")", {
                         body: "Thông báo đã được bật trên thiết bị này.",
                         icon: "./icons/icon-192.png",
                         badge: "./icons/icon-192.png"
@@ -2218,28 +2461,39 @@
             return null;
         }
 
+        // Quy tắc: sau Ca 3 (K3) KHÔNG được xếp Hành chính (HC) hoặc Ca 1 (K1) vào ngày kế tiếp
+        function isForbiddenAfterK3(code) {
+            return code === "HC" || code === "K1";
+        }
+
+        function shiftFullLabel(code) {
+            return code === "HC" ? "Hành chính (HC)" : "Ca 1 (K1)";
+        }
+
         function checkK3ToHCViolation(staffId, year, month, day, code) {
-            if (code === "HC") {
+            if (isForbiddenAfterK3(code)) {
                 var prev = getAdjacentDateParts(year, month, day, -1);
                 var prevCode = getCellShiftCode(prev.year, prev.month, prev.day, staffId);
                 if (prevCode === "K3") {
                     return {
                         violated: true,
                         direction: "PREV_K3",
+                        conflictCode: code,
                         adjDate: prev,
-                        message: "Ngày trước (" + pad2(prev.day) + "/" + pad2(prev.month) + ") đang đi Ca 3 (K3), không thể về Hành chính (HC)."
+                        message: "Ngày trước (" + pad2(prev.day) + "/" + pad2(prev.month) + ") đang đi Ca 3 (K3), không thể xếp " + shiftFullLabel(code) + " ngay sau Ca 3."
                     };
                 }
             }
             if (code === "K3") {
                 var next = getAdjacentDateParts(year, month, day, 1);
                 var nextCode = getCellShiftCode(next.year, next.month, next.day, staffId);
-                if (nextCode === "HC") {
+                if (isForbiddenAfterK3(nextCode)) {
                     return {
                         violated: true,
                         direction: "NEXT_HC",
+                        conflictCode: nextCode,
                         adjDate: next,
-                        message: "Ngày hôm sau (" + pad2(next.day) + "/" + pad2(next.month) + ") đang xếp Hành chính (HC) ngay sau Ca 3 (K3)."
+                        message: "Ngày hôm sau (" + pad2(next.day) + "/" + pad2(next.month) + ") đang xếp " + shiftFullLabel(nextCode) + " ngay sau Ca 3 (K3)."
                     };
                 }
             }
@@ -2312,7 +2566,9 @@
                 for (var sIdx = 0; sIdx < appState.staffList.length; sIdx++) {
                     var st = appState.staffList[sIdx];
                     if (groupOffset[st.group] !== undefined) {
-                        var idx = (d - 1 + groupOffset[st.group]) % len;
+                        // chu kỳ liên tục qua các tháng (mốc 01/12/2026) để cuối tháng không bị gãy ca
+                        var dayIdx = Math.round((Date.UTC(year, month - 1, d) - Date.UTC(2026, 11, 1)) / 86400000);
+                        var idx = (((dayIdx + groupOffset[st.group]) % len) + len) % len;
                         var code = seq[idx];
                         matrix[st.id][d] = { code: code, baseCode: code, subNote: "", published: publishedDefault };
                     } else {
@@ -2338,171 +2594,287 @@
                 }
             }
 
-            var shiftCodes = ["K1", "K2", "K3"];
-            for (var dayNum = 1; dayNum <= totalDays; dayNum++) {
-                for (var sc = 0; sc < shiftCodes.length; sc++) {
-                    var sh = shiftCodes[sc];
+            // ==================================================================
+            // CÂN BẰNG LỊCH: (1) đủ 24 công/người, (2) mỗi ngày đủ cả 3 ca K1/K2/K3,
+            // (3) không bao giờ xếp HC / K1 ngay sau Ca 3 (K3)
+            // ==================================================================
+            var SHIFT_LIST = ["K1", "K2", "K3"];
+            var TARGET_PER_SHIFT = 4;                 // mục tiêu mỗi ca: 1 Trưởng ca + 3 nhân viên
+            var workQuotaDays = quota.workQuota;
 
-                    var canFill = function(member) {
-                        var cell = matrix[member.id][dayNum];
-                        if (cell.locked) return false;
-                        if (cell.code === "K1" || cell.code === "K2" || cell.code === "K3" || cell.code === "P" || cell.code === "NB") {
-                            return false;
-                        }
-                        if (dayNum > 1) {
-                            var prev = matrix[member.id][dayNum - 1].code;
-                            if (mode === "up" && prev === "K3" && sh === "K1") return false;
-                            if (mode === "down" && prev === "K2" && sh === "K1") return false;
-                        } else {
-                            var prevDate = getAdjacentDateParts(year, month, 1, -1);
-                            var prevMonthCode = getCellShiftCode(prevDate.year, prevDate.month, prevDate.day, member.id);
-                            if (mode === "up" && prevMonthCode === "K3" && sh === "K1") return false;
-                            if (mode === "down" && prevMonthCode === "K2" && sh === "K1") return false;
-                        }
-                        if (sh === "K3" && dayNum < totalDays) {
-                            var nextCell = matrix[member.id][dayNum + 1];
-                            if (nextCell && nextCell.locked && nextCell.code === "HC") return false;
-                        }
-                        return true;
-                    };
+            var isKipMember = function(m) { return m.group === "A" || m.group === "B" || m.group === "C"; };
+            var isSubMember = function(m) { return m.group === "SUB"; };
+            var isOffCode = function(c) { return c === "N" || c === "NB" || c === "P"; };
+            var noiseOf = function(m, d) { return ((d * 13 + m.id * 7) % 17) / 100; };
 
-                    var assignSubWorker = function(member, noteLabel) {
-                        matrix[member.id][dayNum] = {
-                            code: sh,
-                            baseCode: matrix[member.id][dayNum].baseCode,
-                            subNote: sanitizeSubNote(noteLabel),
-                            published: publishedDefault
-                        };
-                        if (sh === "K3" && dayNum < totalDays) {
-                            var nextCell = matrix[member.id][dayNum + 1];
-                            if (nextCell && !nextCell.locked && nextCell.code === "HC") {
-                                matrix[member.id][dayNum + 1] = {
-                                    code: "N",
-                                    baseCode: "N",
-                                    subNote: "",
-                                    published: publishedDefault
-                                };
-                            }
-                        }
-                    };
+            var codeAt = function(m, d) {
+                if (d >= 1 && d <= totalDays) return matrix[m.id][d].code;
+                var adj = getAdjacentDateParts(year, month, 1, d - 1);
+                return getCellShiftCode(adj.year, adj.month, adj.day, m.id);
+            };
 
-                    var workers = appState.staffList.filter(function(s) { return matrix[s.id][dayNum].code === sh; });
-                    var tcCount = workers.filter(function(s) { return s.isShiftTC; }).length;
+            var workCountOf = function(m) {
+                var c = 0;
+                for (var d = 1; d <= totalDays; d++) {
+                    if (isWorkShiftCode(matrix[m.id][d].code)) c++;
+                }
+                return c;
+            };
 
-                    if (tcCount < 1) {
-                        var subTC = appState.staffList.find(function(s) {
-                            return (s.subType === "TC" || (s.group === "SUB" && s.isShiftTC)) && canFill(s);
-                        });
-                        if (subTC) {
-                            assignSubWorker(subTC, "Thay TC");
-                        }
+            var setCellCode = function(m, d, code, note) {
+                var old = matrix[m.id][d];
+                matrix[m.id][d] = {
+                    code: code,
+                    baseCode: old.baseCode || code,
+                    subNote: sanitizeSubNote(note || ""),
+                    published: publishedDefault
+                };
+            };
+
+            // Ca `code` đặt vào ngày d có hợp lệ với ngày liền trước / liền sau không
+            var legalCode = function(m, d, code) {
+                var prev = codeAt(m, d - 1);
+                var next = codeAt(m, d + 1);
+                if (prev === "K3" && isForbiddenAfterK3(code)) return false;
+                if (mode === "down" && prev === "K2" && code === "K1") return false;
+                if (code === "K3" && isForbiddenAfterK3(next)) return false;
+                if (mode === "down" && code === "K2" && next === "K1") return false;
+                return true;
+            };
+
+            var staffOn = function(d, sh) {
+                var tc = 0, total = 0;
+                for (var i = 0; i < appState.staffList.length; i++) {
+                    var s = appState.staffList[i];
+                    if (matrix[s.id][d].code === sh) {
+                        total++;
+                        if (s.isShiftTC) tc++;
                     }
+                }
+                return { total: total, tc: tc };
+            };
 
-                    var nvCount = appState.staffList.filter(function(s) {
-                        return matrix[s.id][dayNum].code === sh && !s.isShiftTC;
-                    }).length;
+            // Điểm thiếu hụt của một ca trong một ngày (càng cao càng cần người)
+            var shiftNeed = function(d, sh) {
+                var o = staffOn(d, sh);
+                if (o.total === 0) return 100;
+                return (o.tc < 1 ? 10 : 0) + Math.max(0, TARGET_PER_SHIFT - o.total);
+            };
 
-                    while (nvCount < 3) {
-                        var subNV = appState.staffList.find(function(s) {
-                            return s.group === "SUB" && canFill(s);
-                        });
-                        if (subNV) {
-                            assignSubWorker(subNV, "");
-                            nvCount++;
-                        } else {
-                            break;
+            var kipMembers = appState.staffList.filter(isKipMember);
+
+            // ---- Bước 1: Kíp thừa công thì cắt bớt (ưu tiên ngày ca đang dư người, kề ngày nghỉ) ----
+            kipMembers.forEach(function(m) {
+                var guard = 0;
+                while (workCountOf(m) > workQuotaDays && guard++ < 45) {
+                    var bestDay = -1, bestScore = -1e9;
+                    for (var d = 1; d <= totalDays; d++) {
+                        var cell = matrix[m.id][d];
+                        if (cell.locked || !isWorkShiftCode(cell.code)) continue;
+                        var o = staffOn(d, cell.code);
+                        var score = o.total * 10;
+                        if (isOffCode(codeAt(m, d - 1)) || isOffCode(codeAt(m, d + 1))) score += 3;
+                        score += noiseOf(m, d);
+                        if (score > bestScore) { bestScore = score; bestDay = d; }
+                    }
+                    if (bestDay < 0) break;
+                    setCellCode(m, bestDay, "NB");
+                }
+            });
+
+            // ---- Bước 2: Nhân sự dự phòng / Trưởng ca thay thế lấp các ca còn thiếu ----
+            var tcSubs = appState.staffList.filter(function(s) {
+                return s.isShiftTC && (s.subType === "TC" || s.group === "SUB");
+            });
+            var nvSubs = appState.staffList.filter(isSubMember);
+            var subLoad = {};
+            appState.staffList.forEach(function(s) { subLoad[s.id] = 0; });
+
+            // critical = ca đang trống / thiếu Trưởng ca: được gọi cả người đang nghỉ Chủ nhật,
+            // các ngày HC thừa của họ sẽ được đổi thành Nghỉ bù ở Bước 3 để vẫn đúng 24 công
+            var canTakeShift = function(m, d, sh, critical) {
+                var cell = matrix[m.id][d];
+                if (cell.locked) return false;
+                if (cell.code !== "HC" && cell.code !== "N") return false;
+                var prev = codeAt(m, d - 1);
+                var next = codeAt(m, d + 1);
+                if (prev === "K3" && isForbiddenAfterK3(sh)) return false;
+                if (mode === "down" && prev === "K2" && sh === "K1") return false;
+                if (mode === "down" && sh === "K2" && next === "K1") return false;
+                if (sh === "K3" && isForbiddenAfterK3(next)) {
+                    // chỉ chấp nhận khi ngày kế tiếp là HC chưa khóa (sẽ tự chuyển thành Nghỉ)
+                    var convertible = (d < totalDays && next === "HC" && !matrix[m.id][d + 1].locked);
+                    if (!convertible) return false;
+                }
+                return true;
+            };
+
+            var takeShift = function(m, d, sh, note) {
+                setCellCode(m, d, sh, note);
+                subLoad[m.id]++;
+                if (sh === "K3" && d < totalDays) {
+                    var nc = matrix[m.id][d + 1];
+                    if (!nc.locked && isForbiddenAfterK3(nc.code)) setCellCode(m, d + 1, "N");
+                }
+            };
+
+            var pickSub = function(d, sh, wantTC, critical) {
+                var pool = wantTC ? tcSubs : nvSubs;
+                var best = null, bestScore = 1e9;
+                for (var i = 0; i < pool.length; i++) {
+                    var m = pool[i];
+                    if (!canTakeShift(m, d, sh, critical)) continue;
+                    var score = subLoad[m.id] + (m.group === "MGMT" ? 3 : 0);
+                    if (codeAt(m, d - 1) === sh) score -= 2;
+                    if (codeAt(m, d + 1) === sh) score -= 2;
+                    score += noiseOf(m, d);
+                    if (score < bestScore) { bestScore = score; best = m; }
+                }
+                return best;
+            };
+
+            var fillClasses = [
+                function(o) { return o.total === 0; },                    // ca trống hoàn toàn
+                function(o) { return o.tc < 1; },                         // ca chưa có Trưởng ca
+                function(o) { return o.total < TARGET_PER_SHIFT; }        // ca chưa đủ 4 người
+            ];
+            for (var cls = 0; cls < fillClasses.length; cls++) {
+                var progress = true, rounds = 0;
+                while (progress && rounds++ < 8) {
+                    progress = false;
+                    for (var d2 = 1; d2 <= totalDays; d2++) {
+                        for (var sc2 = 0; sc2 < SHIFT_LIST.length; sc2++) {
+                            var shx = SHIFT_LIST[sc2];
+                            var occ = staffOn(d2, shx);
+                            if (!fillClasses[cls](occ)) continue;
+                            var needTC = occ.tc < 1;
+                            var critical = (cls < 2);
+                            var cand = pickSub(d2, shx, needTC, critical);
+                            if (!cand && needTC && occ.total === 0) cand = pickSub(d2, shx, false, critical);
+                            if (cand) {
+                                takeShift(cand, d2, shx, (needTC && cand.isShiftTC) ? "Thay TC" : "");
+                                progress = true;
+                            }
                         }
                     }
                 }
             }
 
-            for (var mIdx = 0; mIdx < appState.staffList.length; mIdx++) {
-                var member = appState.staffList[mIdx];
-                var countOff = function() {
-                    var cnt = 0;
-                    for (var k = 1; k <= totalDays; k++) {
-                        var c = matrix[member.id][k].code;
-                        if (c === "N" || c === "NB" || c === "P") cnt++;
-                    }
-                    return cnt;
-                };
-
-                var curOff = countOff();
+            // ---- Bước 3: Đưa MỌI người về đúng 24 công ----
+            var balanceMember = function(m) {
+                var kip = isKipMember(m);
+                var canCoverShift = kip || isSubMember(m) || m.subType === "TC";
                 var guard = 0;
 
-                while (curOff < targetOffCount && guard < 40) {
-                    guard++;
-                    var workDays = [];
-                    for (var wd = 1; wd <= totalDays; wd++) {
-                        var wCell = matrix[member.id][wd];
-                        if (!wCell.locked && (wCell.code === "K1" || wCell.code === "K2" || wCell.code === "K3" || wCell.code === "HC")) {
-                            workDays.push(wd);
-                        }
-                    }
-                    if (workDays.length === 0) break;
-                    var pickIdx = (mIdx * 5 + curOff * 7 + 2) % workDays.length;
-                    var chosenDay = workDays[pickIdx];
-                    matrix[member.id][chosenDay] = {
-                        code: "NB",
-                        baseCode: matrix[member.id][chosenDay].baseCode,
-                        subNote: "",
-                        published: publishedDefault
-                    };
-                    curOff++;
-                }
-
-                guard = 0;
-                while (curOff > targetOffCount && guard < 40) {
-                    guard++;
-                    var offDays = [];
-                    for (var od = 1; od <= totalDays; od++) {
-                        var oCell = matrix[member.id][od];
-                        if (!oCell.locked && (oCell.code === "N" || oCell.code === "NB")) {
-                            if ((member.group === "MGMT" || member.group === "SUB") && od > 1 && matrix[member.id][od - 1].code === "K3") {
-                                continue;
-                            }
-                            offDays.push(od);
-                        }
-                    }
-                    if (offDays.length === 0) break;
-                    var chosenOffDay = offDays[(mIdx + curOff) % offDays.length];
-                    var bCode = matrix[member.id][chosenOffDay].baseCode;
-                    var fillCode = (member.group === "MGMT" || member.group === "SUB")
-                        ? "HC"
-                        : ((bCode === "K1" || bCode === "K2" || bCode === "K3") ? bCode : "K1");
-
-                    if (fillCode === "HC" && chosenOffDay > 1 && matrix[member.id][chosenOffDay - 1].code === "K3") {
-                        fillCode = "K2";
-                    }
-
-                    matrix[member.id][chosenOffDay] = {
-                        code: fillCode,
-                        baseCode: fillCode,
-                        subNote: "",
-                        published: publishedDefault
-                    };
-                    curOff--;
-                }
-
-                for (var chkDay = 1; chkDay <= totalDays; chkDay++) {
-                    if (matrix[member.id][chkDay].code === "HC") {
-                        var prevC = null;
-                        if (chkDay > 1) {
-                            prevC = matrix[member.id][chkDay - 1].code;
+                // Thừa công -> đổi bớt thành Nghỉ bù (NB)
+                while (workCountOf(m) > workQuotaDays && guard++ < 60) {
+                    var bestD = -1, bestSc = -1e9;
+                    for (var d = 1; d <= totalDays; d++) {
+                        var c = matrix[m.id][d];
+                        if (c.locked || !isWorkShiftCode(c.code)) continue;
+                        var sc;
+                        if (c.code === "HC") {
+                            sc = 100;
+                            if (isOffCode(codeAt(m, d - 1)) || isOffCode(codeAt(m, d + 1))) sc += 20;
                         } else {
-                            var pAdj = getAdjacentDateParts(year, month, 1, -1);
-                            prevC = getCellShiftCode(pAdj.year, pAdj.month, pAdj.day, member.id);
+                            sc = staffOn(d, c.code).total * 5;
                         }
-                        if (prevC === "K3") {
-                            matrix[member.id][chkDay] = {
-                                code: "NB",
-                                baseCode: "NB",
-                                subNote: "",
-                                published: publishedDefault
-                            };
+                        sc += noiseOf(m, d);
+                        if (sc > bestSc) { bestSc = sc; bestD = d; }
+                    }
+                    if (bestD < 0) break;
+                    setCellCode(m, bestD, "NB");
+                }
+
+                // Thiếu công -> đổi ngày nghỉ (N / NB, không phải Phép P, không khóa) thành ngày làm
+                guard = 0;
+                while (workCountOf(m) < workQuotaDays && guard++ < 60) {
+                    var pick = null, pickScore = -1e9;
+                    for (var dd = 1; dd <= totalDays; dd++) {
+                        var cc = matrix[m.id][dd];
+                        if (cc.locked || (cc.code !== "N" && cc.code !== "NB")) continue;
+                        var options = kip ? SHIFT_LIST.slice() : ["HC"].concat(canCoverShift ? SHIFT_LIST : []);
+                        var isSun = getDayMeta(year, month, dd).isSunday;
+                        for (var oi = 0; oi < options.length; oi++) {
+                            var opt = options[oi];
+                            if (!legalCode(m, dd, opt)) continue;
+                            var score;
+                            if (opt === "HC") {
+                                score = isSun ? -5 : 5;
+                            } else {
+                                score = shiftNeed(dd, opt) * 10;
+                                if (codeAt(m, dd - 1) === opt) score += 3;
+                                if (codeAt(m, dd + 1) === opt) score += 3;
+                            }
+                            score += noiseOf(m, dd);
+                            if (score > pickScore) { pickScore = score; pick = { day: dd, code: opt }; }
                         }
                     }
+                    if (!pick) break;
+                    setCellCode(m, pick.day, pick.code, "");
                 }
+            };
+
+            // ---- Bước 4: Rà soát lần cuối quy tắc "sau K3 không HC / K1" ----
+            var fixK3Violations = function() {
+                var changed = false;
+                appState.staffList.forEach(function(m) {
+                    var canShift = isKipMember(m) || isSubMember(m);
+                    for (var d = 1; d <= totalDays; d++) {
+                        var c = matrix[m.id][d];
+                        if (c.locked) continue;
+                        if (isForbiddenAfterK3(c.code) && codeAt(m, d - 1) === "K3") {
+                            setCellCode(m, d, (canShift && legalCode(m, d, "K2")) ? "K2" : "NB");
+                            changed = true;
+                        } else if (c.code === "K3" && isForbiddenAfterK3(codeAt(m, d + 1)) && d === totalDays) {
+                            setCellCode(m, d, (canShift && legalCode(m, d, "K2")) ? "K2" : "NB");
+                            changed = true;
+                        }
+                    }
+                });
+                return changed;
+            };
+
+            appState.staffList.forEach(balanceMember);
+            for (var fixPass = 0; fixPass < 3; fixPass++) {
+                if (!fixK3Violations()) break;
+                appState.staffList.forEach(balanceMember);
+            }
+
+            // ---- Bước 5: San bằng — ca nào chỉ còn 0-1 người thì điều người từ ca đang dư sang (không đổi số công) ----
+            for (var lvPass = 0; lvPass < 40; lvPass++) {
+                var worstDay = -1, worstShift = null, worstTotal = 2;
+                for (var ld = 1; ld <= totalDays; ld++) {
+                    for (var ls = 0; ls < SHIFT_LIST.length; ls++) {
+                        var lt = staffOn(ld, SHIFT_LIST[ls]).total;
+                        if (lt < worstTotal) { worstTotal = lt; worstDay = ld; worstShift = SHIFT_LIST[ls]; }
+                    }
+                }
+                if (worstDay < 0) break;
+
+                var donor = null, donorScore = -1e9;
+                for (var di = 0; di < appState.staffList.length; di++) {
+                    var dm = appState.staffList[di];
+                    var dc = matrix[dm.id][worstDay];
+                    if (dc.locked || !isWorkShiftCode(dc.code) || dc.code === worstShift) continue;
+                    var dscore;
+                    if (dc.code === "HC") {
+                        if (!(isSubMember(dm) || dm.subType === "TC")) continue;
+                        dscore = 10;
+                    } else {
+                        var dOcc = staffOn(worstDay, dc.code);
+                        if (dOcc.total < worstTotal + 2) continue;
+                        if (dm.isShiftTC && dOcc.tc <= 1) continue;
+                        dscore = 0;
+                        if (codeAt(dm, worstDay - 1) === worstShift) dscore += 3;
+                        if (codeAt(dm, worstDay + 1) === worstShift) dscore += 3;
+                    }
+                    if (!legalCode(dm, worstDay, worstShift)) continue;
+                    dscore += noiseOf(dm, worstDay);
+                    if (dscore > donorScore) { donorScore = dscore; donor = dm; }
+                }
+                if (!donor) break;
+                setCellCode(donor, worstDay, worstShift, "");
             }
 
             return matrix;
@@ -3000,6 +3372,31 @@
             renderSheet1();
         }
 
+        // Khi chỉ xếp một khoảng ngày (không phải cả tháng), rà lại các ô sát biên:
+        // sau K3 không được là HC / K1 -> đổi sang K2 (giữ nguyên số công) hoặc Nghỉ bù
+        function repairK3AroundRange(range) {
+            if (!range || range.length === 0) return;
+            var last = range[range.length - 1];
+            var after = getAdjacentDateParts(last.year, last.month, last.day, 1);
+            var dates = range.map(function(r) { return { year: r.year, month: r.month, day: r.day }; });
+            dates.push(after);
+            ensureMonthExists(after.year, after.month);
+
+            appState.staffList.forEach(function(st) {
+                var canShift = st.group === "A" || st.group === "B" || st.group === "C" || st.group === "SUB";
+                dates.forEach(function(dt) {
+                    var mk = toMonthKey(dt.year, dt.month);
+                    var cell = appState.schedules[mk] && appState.schedules[mk][st.id] && appState.schedules[mk][st.id][dt.day];
+                    if (!cell || cell.locked || !isForbiddenAfterK3(cell.code)) return;
+                    var pr = getAdjacentDateParts(dt.year, dt.month, dt.day, -1);
+                    if (getCellShiftCode(pr.year, pr.month, pr.day, st.id) === "K3") {
+                        cell.code = canShift ? "K2" : "NB";
+                        cell.subNote = "";
+                    }
+                });
+            });
+        }
+
         function generateBalancedDraftSchedule() {
             if (!currentUser.isAdmin) return;
             var startStr = document.getElementById("viewStartDate").value;
@@ -3042,10 +3439,11 @@
                 }
             }
 
+            repairK3AroundRange(range);
             saveState(true);
             renderSheet1();
             var ruleTxt = (mode === "up") ? "Đi ca LÊN (cách 12h)" : "Đi ca XUỐNG (cách 8h)";
-            showZaloToast("Đã xếp nháp cân bằng công & nghỉ", "Áp dụng " + ruleTxt + ": Tất cả thành viên đều đủ 24 công/tháng, đủ ngày nghỉ và không xếp HC sau Ca 3. Nhấn 'Upload' để công khai.");
+            showZaloToast("Đã xếp nháp cân bằng công & nghỉ", "Áp dụng " + ruleTxt + ": Mỗi thành viên đủ 24 công/tháng, mỗi ngày đủ cả 3 ca K1/K2/K3 và không xếp HC hoặc Ca 1 ngay sau Ca 3. Nhấn 'Upload' để công khai.");
         }
 
         function applyManualGroupSchedule() {
@@ -3077,7 +3475,7 @@
                 ensureMonthExists(r.year, r.month);
                 for (var j = 0; j < targets.length; j++) {
                     var st = targets[j];
-                    if (shiftCode === "HC") {
+                    if (isForbiddenAfterK3(shiftCode)) {
                         var prev = getAdjacentDateParts(r.year, r.month, r.day, -1);
                         var prevStr = toDateStr(prev.year, prev.month, prev.day);
                         var inRange = range.some(function(x) { return x.dateStr === prevStr; });
@@ -3092,8 +3490,8 @@
                         var nextInRange = range.some(function(x) { return x.dateStr === nextStr; });
                         if (!nextInRange) {
                             var nextCode = getCellShiftCode(next.year, next.month, next.day, st.id);
-                            if (nextCode === "HC") {
-                                k3Conflicts.push(st.name + " (ngày " + pad2(next.day) + "/" + pad2(next.month) + " đang là HC)");
+                            if (isForbiddenAfterK3(nextCode)) {
+                                k3Conflicts.push(st.name + " (ngày " + pad2(next.day) + "/" + pad2(next.month) + " đang là " + nextCode + ")");
                             }
                         }
                     }
@@ -3102,8 +3500,8 @@
 
             if (k3Conflicts.length > 0) {
                 showZaloToast(
-                    "🚫 Vi phạm quy tắc: Ca 3 không về Hành chính!",
-                    "Không thể xếp Hành chính (HC) ngay sau Ca 3 (22h–06h) cho: " + k3Conflicts.slice(0, 3).join(", ") + ". Vui lòng chọn Nghỉ (N/NB) hoặc Ca khác."
+                    "🚫 Vi phạm quy tắc: sau Ca 3 không xếp HC hoặc Ca 1!",
+                    "Không thể xếp Hành chính (HC) hoặc Ca 1 (K1) ngay sau Ca 3 (22h–06h) cho: " + k3Conflicts.slice(0, 3).join(", ") + ". Vui lòng chọn Nghỉ (N/NB) hoặc Ca khác."
                 );
                 return;
             }
@@ -3560,8 +3958,8 @@
             if (violation.violated) {
                 if (violation.direction === "PREV_K3") {
                     showZaloToast(
-                        "🚫 Ca 3 không thể về Hành chính!",
-                        st.name + ": " + violation.message + " Hệ thống không cho phép gán HC sau K3 — hãy chọn Nghỉ (N) hoặc Nghỉ bù (NB)."
+                        "🚫 Sau Ca 3 không được xếp HC hoặc Ca 1!",
+                        st.name + ": " + violation.message + " Hệ thống không cho phép gán HC hoặc K1 ngay sau K3 — hãy chọn Ca 2 (K2), Nghỉ (N) hoặc Nghỉ bù (NB)."
                     );
                     closeShiftPopover();
                     return;
@@ -3578,7 +3976,7 @@
                     };
                     showZaloToast(
                         "Đã tự động điều chỉnh ngày hôm sau",
-                        "Vì " + st.name + " làm Ca 3 ngày " + pad2(day) + "/" + pad2(month) + ", ngày " + pad2(next.day) + "/" + pad2(next.month) + " đã tự động chuyển từ [HC] sang Nghỉ [N]."
+                        "Vì " + st.name + " làm Ca 3 ngày " + pad2(day) + "/" + pad2(month) + ", ngày " + pad2(next.day) + "/" + pad2(next.month) + " đã tự động chuyển từ [" + violation.conflictCode + "] sang Nghỉ [N]."
                     );
                 }
             }
@@ -3936,8 +4334,16 @@
                 if (req.type === "SWAP") {
                     var viol = checkK3ToHCViolation(req.senderId, req.year, req.month, req.day, req.targetShift);
                     if (viol.violated) {
-                        showZaloToast("🚫 Vi phạm quy tắc Ca 3 -> HC", viol.message);
+                        showZaloToast("🚫 Vi phạm quy tắc: sau Ca 3 không xếp HC / Ca 1", viol.message);
                         return;
+                    }
+                    if (req.partnerId) {
+                        var violP = checkK3ToHCViolation(req.partnerId, req.year, req.month, req.day, req.currentShift);
+                        if (violP.violated) {
+                            var pStaff = appState.staffList.find(function(x) { return x.id === req.partnerId; });
+                            showZaloToast("🚫 Vi phạm quy tắc: sau Ca 3 không xếp HC / Ca 1", (pStaff ? pStaff.name + ": " : "") + violP.message);
+                            return;
+                        }
                     }
                 }
 
@@ -4340,7 +4746,10 @@
         }
 
         window.onload = function() {
+            applyVersionToUI();
             initPWAManifestAndIcon();
+            updateInstallButtonUI();
+            startAutoUpdateChecker();
             loadInitialState();
             startRealTimeClockSync();
             pruneExpiredHistory();
