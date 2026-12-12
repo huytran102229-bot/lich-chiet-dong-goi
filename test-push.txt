@@ -1,0 +1,30 @@
+Dự án: app lịch làm việc P. Chiết – Đóng gói (file index.html một file, đồng bộ Firebase, thông báo push).
+
+Hạ tầng
+- Repo app: huytran102229-bot/lich-chiet-dong-goi (index.html, sw.js, manifest.webmanifest, icons/).
+- Repo push server: huytran102229-bot/lich-cdg-push (push_server.js), chạy trên Render tại https://lich-cdg-push.onrender.com.
+- Dùng trên Windows, iPhone (mở từ icon màn hình chính) và Android.
+
+Đã làm xong
+- Lỗi push VapidPkHashMismatch do khóa VAPID trên server bị đổi. Đã sửa cả client (tự đăng ký lại khi khóa đổi) và server (lưu thiết bị vào Firebase).
+- Chống mất dữ liệu khi 2 người sửa cùng lúc (gộp dữ liệu từng ô, từng đơn).
+- Chống chèn mã độc qua tên, chức vụ, lý do, thông báo.
+- Thông báo push cho mọi thao tác: đổi lịch, gửi, duyệt hoặc từ chối đơn, sửa thống kê.
+- Sửa logic duyệt đơn, xóa nhân sự và Xếp Nháp.
+- Sheet 3 có chọn năm.
+- Quy tắc xếp ca mới: chu kỳ 3 ngày, công tháng = số ngày − (CN + 2 bù), người có phép (P) không bị dồn làm bù.
+- Mã PIN cho Trưởng phòng và Quyền Trợ lý.
+- Giao diện điện thoại gọn hơn.
+
+Việc bạn cần làm (Claude chưa push được lên GitHub)
+1. Thay index.html bản mới nhất vào repo lich-chiet-dong-goi.
+2. Thay push_server.js vào repo lich-cdg-push.
+3. Trên Render → Environment, đặt 3 biến: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, FIREBASE_DB_URL.
+4. Trên từng máy, bấm 🔔 Bật thông báo lại, rồi thử /api/test-push.
+5. Lần đầu chuyển sang tài khoản Trưởng phòng hoặc Trợ lý, tự tạo PIN ngay.
+6. Quên PIN thì xóa mục pins trong Firebase để tạo lại.
+
+Còn lại
+- Thống kê phép (P) ở Sheet 3 đang để tạm, cần tổng hợp chính xác.
+- Bạn xem thử bản mới (Sheet 3 và lịch trên điện thoại) rồi báo chỗ nào cần sửa.
+- Chưa có xác thực thật cho Firebase. PIN chỉ chặn thao tác thông thường.
