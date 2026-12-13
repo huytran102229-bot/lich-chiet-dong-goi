@@ -1,12 +1,12 @@
 /* ============================================================================
-   Service Worker — Lịch Làm Việc P. Chiết – Đóng Gói
-   - Luôn lấy bản mới nhất từ mạng (GitHub) trước, chỉ dùng bản lưu khi mất mạng
-   - Tự kích hoạt bản mới ngay (skipWaiting + clients.claim)
-   - Nhận thông báo đẩy (Web Push), hiện chấm đỏ số thông báo trên icon ứng dụng
+   Service Worker — Lịch Làm Việc P. Chiết – Đóng Gói (V2.4)
+   - Luôn lấy bản mới từ mạng trước, lỗi mạng mới dùng bản đã lưu
+   - Nhận Web Push; KHÔNG hiện thông báo hệ thống khi app đang mở (màn hình đang hiển thị)
+   - Chấm đỏ số thông báo trên icon ứng dụng
    ============================================================================ */
 "use strict";
 
-var SW_VERSION = "2.3";
+var SW_VERSION = "2.4";
 var CACHE_NAME = "pcdg-shell-v" + SW_VERSION;
 var META_CACHE = "pcdg-meta";
 var BADGE_KEY = "./__badge_count";
@@ -35,23 +35,19 @@ self.addEventListener("activate", function (event) {
     event.waitUntil(
         caches.keys().then(function (keys) {
             return Promise.all(keys.map(function (k) {
-                if (k !== CACHE_NAME && k !== META_CACHE && k.indexOf("pcdg-shell") === 0) {
-                    return caches.delete(k);
-                }
+                if (k !== CACHE_NAME && k !== META_CACHE && k.indexOf("pcdg-shell") === 0) return caches.delete(k);
                 return null;
             }));
         }).then(function () { return self.clients.claim(); })
     );
 });
 
-// Network-first: luôn hỏi mạng trước (bỏ qua cache HTTP), lỗi mạng mới dùng bản đã lưu
 self.addEventListener("fetch", function (event) {
     var req = event.request;
     if (req.method !== "GET") return;
-
     var url = new URL(req.url);
-    if (url.origin !== self.location.origin) return;          // Firebase, Push server... đi thẳng
-    if (url.searchParams.has("_v")) return;                    // lượt kiểm tra phiên bản: không cache
+    if (url.origin !== self.location.origin) return;
+    if (url.searchParams.has("_v")) return;
 
     event.respondWith(
         fetch(req, { cache: "no-cache" }).then(function (res) {
@@ -64,9 +60,7 @@ self.addEventListener("fetch", function (event) {
             return caches.match(req).then(function (hit) {
                 if (hit) return hit;
                 if (req.mode === "navigate") {
-                    return caches.match("./index.html").then(function (idx) {
-                        return idx || caches.match("./");
-                    });
+                    return caches.match("./index.html").then(function (idx) { return idx || caches.match("./"); });
                 }
                 return Response.error();
             });
@@ -74,24 +68,15 @@ self.addEventListener("fetch", function (event) {
     );
 });
 
-/* ---------- Chấm đỏ số thông báo trên icon ứng dụng ---------- */
 function readBadgeCount() {
-    return caches.open(META_CACHE).then(function (c) {
-        return c.match(BADGE_KEY);
-    }).then(function (r) {
-        return r ? r.text() : "0";
-    }).then(function (t) {
-        var n = parseInt(t, 10);
-        return isNaN(n) ? 0 : n;
-    }).catch(function () { return 0; });
+    return caches.open(META_CACHE).then(function (c) { return c.match(BADGE_KEY); })
+        .then(function (r) { return r ? r.text() : "0"; })
+        .then(function (t) { var n = parseInt(t, 10); return isNaN(n) ? 0 : n; })
+        .catch(function () { return 0; });
 }
-
 function writeBadgeCount(n) {
-    return caches.open(META_CACHE).then(function (c) {
-        return c.put(BADGE_KEY, new Response(String(n)));
-    }).catch(function () {});
+    return caches.open(META_CACHE).then(function (c) { return c.put(BADGE_KEY, new Response(String(n))); }).catch(function () {});
 }
-
 function applyAppBadge(n) {
     try {
         if (self.navigator && typeof self.navigator.setAppBadge === "function") {
@@ -112,14 +97,11 @@ self.addEventListener("push", function (event) {
     var title = data.title || "Lịch làm việc P. Chiết – Đóng Gói";
 
     event.waitUntil((async function () {
-        var count;
-        if (typeof data.badge === "number") {
-            count = data.badge;
-        } else if (typeof data.badgeCount === "number") {
-            count = data.badgeCount;
-        } else {
-            count = (await readBadgeCount()) + 1;
-        }
+        var list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+        var appOpen = list.some(function (c) { return c.visibilityState === "visible"; });
+        if (appOpen) return;
+
+        var count = (await readBadgeCount()) + 1;
         await writeBadgeCount(count);
         await self.registration.showNotification(title, {
             body: data.body || "",
@@ -136,16 +118,13 @@ self.addEventListener("push", function (event) {
 self.addEventListener("notificationclick", function (event) {
     event.notification.close();
     var target = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
-
     event.waitUntil((async function () {
         await writeBadgeCount(0);
         await applyAppBadge(0);
         var list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
         for (var i = 0; i < list.length; i++) {
             var c = list[i];
-            if (c.url.indexOf(self.registration.scope) === 0 && "focus" in c) {
-                return c.focus();
-            }
+            if (c.url.indexOf(self.registration.scope) === 0 && "focus" in c) return c.focus();
         }
         if (self.clients.openWindow) return self.clients.openWindow(target);
         return null;
