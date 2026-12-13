@@ -1119,6 +1119,40 @@
             cursor: pointer;
         }
 
+
+        /* ================= GỌN GÀNG CHO ĐIỆN THOẠI ================= */
+        @media (max-width: 640px) {
+            .hide-m { display: none !important; }
+            .app-header .header-inner { padding: 6px 10px; gap: 6px; }
+            .brand-logo { width: 30px; height: 30px; font-size: 11px; border-radius: 9px; }
+            .brand-title { font-size: 13px; gap: 5px; flex-wrap: wrap; }
+            .version-badge { display: none; }
+            .user-controls { width: 100%; display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+            .user-pill { flex: 1; min-width: 0; padding: 4px 9px; font-size: 11.5px; overflow: hidden; }
+            .user-pill strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; display: inline-block; vertical-align: bottom; }
+            .btn-header { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+            .tabs-inner { padding: 6px 8px; gap: 6px; flex-wrap: wrap; }
+            .tab-group { display: flex; gap: 5px; width: 100%; }
+            .sheet-tab { flex: 1; justify-content: center; padding: 8px 4px; font-size: 12px; }
+            .sys-clock-box { display: none; }
+            .container { padding-left: 8px; padding-right: 8px; }
+            .control-row { gap: 5px; }
+            .btn-chip { padding: 4px 8px; font-size: 11.5px; }
+            #viewStartDate, #viewEndDate { width: 118px; min-width: 118px; padding: 4px 5px !important; font-size: 12px !important; }
+            .user-role-tag { display: none; }
+            .user-pill strong { max-width: 190px; }
+            table.sched-table { font-size: 11px; }
+            table.sched-table th, table.sched-table td { width: 42px; min-width: 42px; max-width: 42px; padding: 3px 1px; }
+            .col-sticky-name { width: 104px !important; min-width: 104px !important; max-width: 104px !important; padding: 3px 5px !important; }
+            .staff-fullname { font-size: 10.5px; white-space: normal; line-height: 1.15; }
+            .staff-role { display: none; }
+            .stt-pill { display: none; }
+            table.sched-table thead tr:nth-child(2) th { top: 26px; }
+            .table-scroll { max-height: calc(100vh - 190px); }
+            table.stats-table th, table.stats-table td { padding: 4px 3px; font-size: 11px; }
+            table.stats-table .col-sticky-name { min-width: 104px !important; max-width: 104px !important; }
+        }
+
         @media print {
             .no-print { display: none !important; }
             .table-scroll { max-height: none !important; overflow: visible !important; }
@@ -1140,7 +1174,7 @@
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
                         <span class="version-badge version-badge-btn" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản cập nhật mới">V2.2</span>
-                        <button type="button" id="cloudSyncPill" class="cloud-pill-btn" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ Firebase Realtime Database & Push Server">☁️ Cấu hình đồng bộ</button>
+                        <button type="button" id="cloudSyncPill" class="cloud-pill-btn" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ Firebase Realtime Database & Push Server">☁️<span class="hide-m"> Cấu hình đồng bộ</span></button>
                     </div>
                 </div>
             </div>
@@ -1151,12 +1185,12 @@
                     <span id="headerUserRoleTag" class="user-role-tag">Trưởng phòng</span>
                 </div>
                 <button type="button" class="btn-header" onclick="openSwitchUserModal()" title="Chuyển sang tài khoản thành viên khác">
-                    ⇄ Đổi người
+                    ⇄ Đổi
                 </button>
                 <button type="button" id="btnInstallApp" class="btn-header hidden" style="background:rgba(251,191,36,0.28); border-color:rgba(253,224,71,0.55);" onclick="installApp()" title="Cài ứng dụng ra màn hình chính / màn hình máy tính">
                     📲 Cài ứng dụng
                 </button>
-                <button type="button" class="btn-header" style="background:rgba(16,185,129,0.28); border-color:rgba(110,231,183,0.5);" onclick="enablePushNotifications()" title="Bật thông báo trên thiết bị">
+                <button type="button" id="btnEnablePush" class="btn-header" style="background:rgba(16,185,129,0.28); border-color:rgba(110,231,183,0.5);" onclick="enablePushNotifications()" title="Bật thông báo trên thiết bị">
                     🔔 Bật thông báo
                 </button>
                 <button type="button" class="notif-btn" onclick="toggleNotifDrawer()" title="Thông báo cập nhật lịch">
@@ -1181,14 +1215,14 @@
         <div class="tabs-inner">
             <div class="tab-group">
                 <button type="button" id="tab-sheet1" class="sheet-tab active" onclick="switchSheet('sheet1')">
-                    📅 1. Lịch làm việc
+                    📅 Lịch làm việc
                 </button>
                 <button type="button" id="tab-sheet2" class="sheet-tab" onclick="switchSheet('sheet2')">
-                    💬 2. Đăng ký ngày nghỉ & đổi ca
+                    💬 Nghỉ & đổi ca
                     <span id="pendingReqCounter" class="tab-counter hidden">0</span>
                 </button>
                 <button type="button" id="tab-sheet3" class="sheet-tab" onclick="switchSheet('sheet3')">
-                    📊 3. Thống Kê Tháng
+                    📊 Thống kê
                 </button>
             </div>
 
@@ -1210,8 +1244,8 @@
                     <span style="font-weight:800; color:#64748b;">→</span>
                     <input type="date" id="viewEndDate" class="input-control" style="padding:5px 8px; font-size:12.5px;" value="2026-12-15" onchange="onRangeInputChange()">
                     <button type="button" class="btn-chip" onclick="applyQuickRange('next7')">7 ngày</button>
-                    <button type="button" class="btn-chip" onclick="applyQuickRange('dec')">T12</button>
-                    <button type="button" class="btn-chip" onclick="applyQuickRange('nov')">T11</button>
+                    <button type="button" class="btn-chip" onclick="applyQuickRange('thisMonth')">Tháng này</button>
+                    <button type="button" class="btn-chip" onclick="applyQuickRange('nextMonth')">Tháng sau</button>
                     <button type="button" id="btnUndoSheet1" class="btn-chip" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="undoAction('sheet1')" title="Hoàn tác thao tác trước (chỉ Trưởng phòng & Quyền Trợ lý)">↶ Undo</button>
                     <button type="button" id="btnRefreshSheet1" class="btn-chip" style="background:#dbeafe; color:#1e40af; border-color:#60a5fa;" onclick="refreshSheet('sheet1')" title="Làm mới dữ liệu lịch (chỉ Trưởng phòng & Quyền Trợ lý)">🔄 Làm mới</button>
                     <span id="monthQuotaInfo" style="font-size:11.5px; font-weight:700; color:#1e40af; background:#eff6ff; padding:3px 8px; border-radius:6px;">T12/2026: 24 công • 6 nghỉ</span>
@@ -1415,7 +1449,7 @@
         <div class="card" style="padding:12px 14px;">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
                 <div>
-                    <h2 style="font-size:16px; font-weight:800;">📊 Thống Kê Tháng — P. Chiết – Đóng Gói (2026)</h2>
+                    <h2 style="font-size:16px; font-weight:800;">📊 Thống Kê Tháng — P. Chiết – Đóng Gói</h2>
                     <p id="statsPermHint" style="font-size:11.5px; color:#64748b;">
                         Trưởng phòng & Quyền Trợ lý có thể sửa trực tiếp số liệu ngay trên bảng
                     </p>
@@ -1431,19 +1465,26 @@
                     <button type="button" id="btnUndoSheet3" class="btn-chip" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="undoAction('sheet3')" title="Hoàn tác thao tác trước (chỉ Trưởng phòng & Quyền Trợ lý)">↶ Undo</button>
                     <button type="button" id="btnRefreshSheet3" class="btn-chip" style="background:#dbeafe; color:#1e40af; border-color:#60a5fa;" onclick="refreshSheet('sheet3')" title="Làm mới bảng thống kê (chỉ Trưởng phòng & Quyền Trợ lý)">🔄 Làm mới</button>
 
+                    <select id="statsYearSelect" class="input-control" style="padding:6px 9px; font-size:12.5px;" onchange="renderSheet3()">
+                        <option value="2026" selected>Năm 2026</option>
+                        <option value="2027">Năm 2027</option>
+                        <option value="2028">Năm 2028</option>
+                        <option value="2029">Năm 2029</option>
+                        <option value="2030">Năm 2030</option>
+                    </select>
                     <select id="statsMonthSelect" class="input-control" style="padding:6px 9px; font-size:12.5px;" onchange="renderSheet3()">
-                        <option value="1">Tháng 1 / 2026</option>
-                        <option value="2">Tháng 2 / 2026</option>
-                        <option value="3">Tháng 3 / 2026</option>
-                        <option value="4">Tháng 4 / 2026</option>
-                        <option value="5">Tháng 5 / 2026</option>
-                        <option value="6">Tháng 6 / 2026</option>
-                        <option value="7">Tháng 7 / 2026</option>
-                        <option value="8">Tháng 8 / 2026</option>
-                        <option value="9">Tháng 9 / 2026</option>
-                        <option value="10">Tháng 10 / 2026</option>
-                        <option value="11">Tháng 11 / 2026</option>
-                        <option value="12" selected>Tháng 12 / 2026</option>
+                        <option value="1">Tháng 1</option>
+                        <option value="2">Tháng 2</option>
+                        <option value="3">Tháng 3</option>
+                        <option value="4">Tháng 4</option>
+                        <option value="5">Tháng 5</option>
+                        <option value="6">Tháng 6</option>
+                        <option value="7">Tháng 7</option>
+                        <option value="8">Tháng 8</option>
+                        <option value="9">Tháng 9</option>
+                        <option value="10">Tháng 10</option>
+                        <option value="11">Tháng 11</option>
+                        <option value="12" selected>Tháng 12</option>
                     </select>
                     <button type="button" id="btnResetStatsOverride" class="btn btn-outline hidden" style="padding:6px 9px; font-size:12px;" onclick="resetMonthStatsOverride()" title="Khôi phục số liệu tính tự động từ lịch">
                         ↺ Tính lại
@@ -1538,6 +1579,25 @@
     <!-- =========================================================================
          MODAL ĐỔI NGƯỜI DÙNG
          ========================================================================= -->
+    <div id="pinModal" class="modal-backdrop hidden no-print">
+        <div class="modal-box" style="max-width:340px;">
+            <div class="modal-head">
+                <strong id="pinTitle" style="font-size:14px;">Nhập mã PIN</strong>
+                <button type="button" onclick="closePinModal()" style="background:none; color:#fff; font-size:18px; font-weight:800;">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="pinHint" style="font-size:12px; color:#475569; margin-bottom:8px;"></div>
+                <input type="password" id="pinInput1" class="input-control" inputmode="numeric" autocomplete="off" maxlength="6" style="width:100%; padding:10px; font-size:16px; margin-bottom:6px;" onkeydown="if(event.key==='Enter')submitPin()">
+                <input type="password" id="pinInput2" class="input-control hidden" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Nhập lại PIN" style="width:100%; padding:10px; font-size:16px; margin-bottom:6px;" onkeydown="if(event.key==='Enter')submitPin()">
+                <div id="pinError" style="font-size:12px; color:#dc2626; min-height:16px; margin-bottom:8px;"></div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="closePinModal()">Hủy</button>
+                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitPin()">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="switchUserModal" class="modal-backdrop hidden no-print">
         <div class="modal-box" style="max-width:420px;">
             <div class="modal-head">
@@ -2022,20 +2082,131 @@
             }
         }
 
-        async function pushStateToFirebase(toastTitle, toastBody) {
-            if (isApplyingFirebaseRemote) return;
-            var endpoint = getFirebaseRoomEndpoint();
-            if (!endpoint) return;
+        // ---- GỘP DỮ LIỆU 3 CHIỀU (tránh người này ghi đè thay đổi của người kia) ----
+        function canonJson(v) {
+            if (Array.isArray(v)) {
+                var arr = v.map(canonJson).filter(function(x) { return x !== undefined; });
+                return arr.length ? arr : undefined;
+            }
+            if (v && typeof v === "object") {
+                var out = {}, n = 0;
+                Object.keys(v).sort().forEach(function(k) {
+                    var c = canonJson(v[k]);
+                    if (c !== undefined) { out[k] = c; n++; }
+                });
+                return n ? out : undefined;
+            }
+            if (v === null || v === undefined) return undefined;
+            return v;
+        }
+        function canonStr(v) {
+            var c = canonJson(v);
+            return c === undefined ? "" : JSON.stringify(c);
+        }
+        function isPlainObj(x) { return x && typeof x === "object" && !Array.isArray(x); }
+        function arrById(a) {
+            if (!Array.isArray(a) || !a.length) return null;
+            for (var i = 0; i < a.length; i++) {
+                if (!a[i] || typeof a[i] !== "object" || a[i].id === undefined || a[i].id === null) return null;
+            }
+            return a;
+        }
+        function mergeState3(base, local, remote) {
+            var cl = canonStr(local), cr = canonStr(remote), cb = canonStr(base);
+            if (cl === cr) return local;
+            if (cl === cb) return remote;
+            if (cr === cb) return local;
+            if (local === undefined) return cr === cb ? undefined : remote;
+            if (remote === undefined) return cl === cb ? undefined : local;
+            if (isPlainObj(local) && isPlainObj(remote)) {
+                var b = isPlainObj(base) ? base : {};
+                var out = {};
+                var keys = {};
+                Object.keys(local).forEach(function(k) { keys[k] = 1; });
+                Object.keys(remote).forEach(function(k) { keys[k] = 1; });
+                Object.keys(keys).forEach(function(k) {
+                    var m = mergeState3(b[k], local[k], remote[k]);
+                    if (m !== undefined) out[k] = m;
+                });
+                return out;
+            }
+            var la = arrById(local), ra = arrById(remote);
+            if (la && ra) {
+                var bm = {}, lm = {}, rm = {}, order = [], seen = {};
+                (Array.isArray(base) ? base : []).forEach(function(x) { if (x && x.id !== undefined) bm[x.id] = x; });
+                la.forEach(function(x) { lm[x.id] = x; });
+                ra.forEach(function(x) { rm[x.id] = x; if (!seen[x.id]) { seen[x.id] = 1; order.push(x.id); } });
+                la.forEach(function(x) { if (!seen[x.id]) { seen[x.id] = 1; order.push(x.id); } });
+                var res = [];
+                order.forEach(function(id) {
+                    var m = mergeState3(bm[id], lm[id], rm[id]);
+                    if (m !== undefined) res.push(m);
+                });
+                return res;
+            }
+            return local; // cả hai cùng sửa một giá trị: lấy bản của thiết bị đang thao tác
+        }
 
-            var envelope = {
-                updatedAt: Date.now(),
-                updatedBy: currentUser ? currentUser.name : "Thành viên",
-                toastTitle: toastTitle || "",
-                toastBody: toastBody || "",
-                state: appState
-            };
+        var firebaseDirty = false;
+        var firebasePushChain = Promise.resolve();
+
+        function parseLastSynced() {
+            try { return firebaseLastRemoteSerialized ? JSON.parse(firebaseLastRemoteSerialized) : {}; }
+            catch (e) { return {}; }
+        }
+
+        function pushStateToFirebase(toastTitle, toastBody) {
+            firebaseDirty = true;
+            firebasePushChain = firebasePushChain.then(function() {
+                return doPushStateToFirebase(toastTitle, toastBody);
+            }).catch(function() {});
+            return firebasePushChain;
+        }
+
+        async function doPushStateToFirebase(toastTitle, toastBody) {
+            var endpoint = getFirebaseRoomEndpoint();
+            if (!endpoint) { firebaseDirty = false; return; }
 
             try {
+                // Máy chưa từng đồng bộ: nhận bản Cloud trước để dữ liệu cũ trên máy không ghi đè bản mới
+                if (!firebaseLastRemoteSerialized) {
+                    await pullStateFromFirebase(true);
+                }
+                // 1. Tải bản mới nhất trên Cloud rồi gộp với thay đổi của máy này
+                var merged = appState;
+                var getRes = await fetch(endpoint + "?t=" + Date.now(), { cache: "no-store" });
+                if (getRes.ok) {
+                    var remoteData = await getRes.json();
+                    if (remoteData && remoteData.state && Array.isArray(remoteData.state.staffList) && remoteData.state.schedules) {
+                        merged = mergeState3(parseLastSynced(), appState, remoteData.state);
+                    }
+                } else {
+                    throw new Error("GET " + getRes.status);
+                }
+                if (!merged.statsOverrides) merged.statsOverrides = {};
+                if (!Array.isArray(merged.requests)) merged.requests = [];
+                if (!Array.isArray(merged.notifications)) merged.notifications = [];
+                if (merged.notifications.length > 25) merged.notifications.length = 25;
+
+                if (canonStr(merged) !== canonStr(appState)) {
+                    isApplyingFirebaseRemote = true;
+                    try {
+                        appState = merged;
+                        try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState)); } catch (e) {}
+                        refreshAllUI();
+                    } finally {
+                        isApplyingFirebaseRemote = false;
+                    }
+                }
+
+                // 2. Ghi bản đã gộp lên Cloud
+                var envelope = {
+                    updatedAt: Date.now(),
+                    updatedBy: currentUser ? currentUser.name : "Thành viên",
+                    toastTitle: toastTitle || "",
+                    toastBody: toastBody || "",
+                    state: appState
+                };
                 var res = await fetch(endpoint, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
@@ -2043,8 +2214,12 @@
                 });
                 if (res.ok) {
                     firebaseLastRemoteSerialized = JSON.stringify(appState);
+                    firebaseDirty = false;
+                } else {
+                    throw new Error("PUT " + res.status);
                 }
             } catch (err) {
+                // Giữ cờ dirty: bộ đếm 3 giây sẽ tự thử lại, không mất thay đổi
                 console.warn("Không thể đẩy dữ liệu lên Firebase:", err);
             }
         }
@@ -2063,23 +2238,34 @@
                 }
 
                 var remoteStateSerialized = JSON.stringify(remoteData.state);
-                if (remoteStateSerialized === firebaseLastRemoteSerialized) {
+                var canonRemote = canonStr(remoteData.state);
+                if (canonRemote === canonStr(parseLastSynced())) {
+                    // Cloud không đổi từ lần đồng bộ trước; nếu máy này còn thay đổi chưa gửi thì gửi lại
+                    if (firebaseDirty && !isInitialPull) pushStateToFirebase("", "");
                     return;
                 }
 
-                var localStateSerialized = JSON.stringify(appState);
-                if (remoteStateSerialized === localStateSerialized) {
+                if (canonRemote === canonStr(appState)) {
                     firebaseLastRemoteSerialized = remoteStateSerialized;
+                    firebaseDirty = false;
                     return;
+                }
+
+                // Máy này có thay đổi chưa gửi: gộp thay vì ghi đè
+                var hasLocalChanges = firebaseLastRemoteSerialized !== "" && canonStr(appState) !== canonStr(parseLastSynced());
+                var nextState = remoteData.state;
+                if (hasLocalChanges) {
+                    nextState = mergeState3(parseLastSynced(), appState, remoteData.state);
+                    firebaseDirty = true;
                 }
 
                 isApplyingFirebaseRemote = true;
-                appState = remoteData.state;
+                appState = nextState;
                 if (!appState.statsOverrides) appState.statsOverrides = {};
                 if (!Array.isArray(appState.requests)) appState.requests = [];
                 if (!Array.isArray(appState.notifications)) appState.notifications = [];
                 try {
-                    localStorage.setItem(STORAGE_KEY_STATE, remoteStateSerialized);
+                    localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
                 } catch (e) {}
 
                 firebaseLastRemoteSerialized = remoteStateSerialized;
@@ -2147,6 +2333,19 @@
 
                 var existingSub = await reg.pushManager.getSubscription();
                 var sub = existingSub;
+                // Đăng ký cũ tạo bằng khóa VAPID khác khóa hiện tại của server -> hủy để đăng ký lại
+                if (sub && sub.options && sub.options.applicationServerKey) {
+                    var oldKey = new Uint8Array(sub.options.applicationServerKey);
+                    var newKey = urlBase64ToUint8Array(keyData.publicKey);
+                    var same = oldKey.length === newKey.length;
+                    for (var ki = 0; same && ki < oldKey.length; ki++) {
+                        if (oldKey[ki] !== newKey[ki]) same = false;
+                    }
+                    if (!same) {
+                        try { await sub.unsubscribe(); } catch (e) {}
+                        sub = null;
+                    }
+                }
                 if (!sub) {
                     sub = await reg.pushManager.subscribe({
                         userVisibleOnly: true,
@@ -2216,6 +2415,15 @@
             }
         }
 
+        function updatePushButtonVisibility() {
+            var btn = document.getElementById("btnEnablePush");
+            if (!btn) return;
+            var granted = ("Notification" in window) && Notification.permission === "granted";
+            btn.classList.toggle("hidden", granted);
+        }
+        document.addEventListener("DOMContentLoaded", updatePushButtonVisibility);
+        window.addEventListener("load", updatePushButtonVisibility);
+
         async function enablePushNotifications() {
             if (!("Notification" in window)) {
                 showZaloToast("Không hỗ trợ thông báo", "Trình duyệt này không hỗ trợ thông báo.");
@@ -2230,6 +2438,8 @@
                 if (permission === "granted") {
                     var reg = await navigator.serviceWorker.ready;
                     await subscribeDeviceToPushServer(reg);
+ 
+                    updatePushButtonVisibility();
                     await reg.showNotification("Lịch làm việc P. Chiết – Đóng Gói (V" + APP_VERSION + ")", {
                         body: "Thông báo đã được bật trên thiết bị này.",
                         icon: "./icons/icon-192.png",
@@ -2534,7 +2744,7 @@
             }
             var compDays = 2;
             var offQuota = sundays + compDays;
-            var workQuota = 24;
+            var workQuota = totalDays - offQuota;   // công = số ngày tháng - (CN + 2 bù)
             return {
                 totalDays: totalDays,
                 sundays: sundays,
@@ -2590,6 +2800,27 @@
                             published: publishedDefault,
                             locked: true
                         };
+                    } else if (req.type === "SWAP") {
+                        // Áp lại đổi ca đã duyệt để "Xếp nháp" không làm mất
+                        var senderPrevCode = matrix[req.senderId][req.day].code;
+                        var senderPrevBase = matrix[req.senderId][req.day].baseCode;
+                        matrix[req.senderId][req.day] = {
+                            code: req.targetShift,
+                            baseCode: senderPrevBase,
+                            subNote: "Đổi ca",
+                            published: publishedDefault,
+                            locked: true
+                        };
+                        if (req.partnerId && matrix[req.partnerId] && matrix[req.partnerId][req.day]) {
+                            var partnerPrevBase = matrix[req.partnerId][req.day].baseCode;
+                            matrix[req.partnerId][req.day] = {
+                                code: (req.currentShift && req.currentShift !== "Chưa xếp") ? req.currentShift : senderPrevCode,
+                                baseCode: partnerPrevBase,
+                                subNote: "Đổi ca",
+                                published: publishedDefault,
+                                locked: true
+                            };
+                        }
                     }
                 }
             }
@@ -2601,6 +2832,13 @@
             var SHIFT_LIST = ["K1", "K2", "K3"];
             var TARGET_PER_SHIFT = 4;                 // mục tiêu mỗi ca: 1 Trưởng ca + 3 nhân viên
             var workQuotaDays = quota.workQuota;
+            // Ngày Phép (P) không tính là công: ai có P thì chỉ cần ít công hơn, không bị dồn làm bù
+            var leaveDaysOf = function(m) {
+                var c = 0;
+                for (var d = 1; d <= totalDays; d++) { if (matrix[m.id][d].code === "P") c++; }
+                return c;
+            };
+            var quotaFor = function(m) { return Math.max(0, workQuotaDays - leaveDaysOf(m)); };
 
             var isKipMember = function(m) { return m.group === "A" || m.group === "B" || m.group === "C"; };
             var isSubMember = function(m) { return m.group === "SUB"; };
@@ -2666,7 +2904,7 @@
             // ---- Bước 1: Kíp thừa công thì cắt bớt (ưu tiên ngày ca đang dư người, kề ngày nghỉ) ----
             kipMembers.forEach(function(m) {
                 var guard = 0;
-                while (workCountOf(m) > workQuotaDays && guard++ < 45) {
+                while (workCountOf(m) > quotaFor(m) && guard++ < 45) {
                     var bestDay = -1, bestScore = -1e9;
                     for (var d = 1; d <= totalDays; d++) {
                         var cell = matrix[m.id][d];
@@ -2767,7 +3005,7 @@
                 var guard = 0;
 
                 // Thừa công -> đổi bớt thành Nghỉ bù (NB)
-                while (workCountOf(m) > workQuotaDays && guard++ < 60) {
+                while (workCountOf(m) > quotaFor(m) && guard++ < 60) {
                     var bestD = -1, bestSc = -1e9;
                     for (var d = 1; d <= totalDays; d++) {
                         var c = matrix[m.id][d];
@@ -2788,7 +3026,7 @@
 
                 // Thiếu công -> đổi ngày nghỉ (N / NB, không phải Phép P, không khóa) thành ngày làm
                 guard = 0;
-                while (workCountOf(m) < workQuotaDays && guard++ < 60) {
+                while (workCountOf(m) < quotaFor(m) && guard++ < 60) {
                     var pick = null, pickScore = -1e9;
                     for (var dd = 1; dd <= totalDays; dd++) {
                         var cc = matrix[m.id][dd];
@@ -2876,6 +3114,23 @@
                 if (!donor) break;
                 setCellCode(donor, worstDay, worstShift, "");
             }
+
+            // ---- Bước 6: Gắn nhãn ngày nghỉ: 2 ngày Nghỉ bù (NB) ưu tiên ngày thường, còn lại là Nghỉ (N, gồm Chủ nhật) ----
+            appState.staffList.forEach(function(m) {
+                var rests = [], lockedNB = 0;
+                for (var d = 1; d <= totalDays; d++) {
+                    var rc = matrix[m.id][d];
+                    if (rc.locked) { if (rc.code === "NB") lockedNB++; continue; }
+                    if (rc.code === "N" || rc.code === "NB") rests.push(d);
+                }
+                var needNB = Math.max(0, quota.compDays - lockedNB);
+                rests.sort(function(x, y) {
+                    var sx = getDayMeta(year, month, x).isSunday ? 1 : 0;
+                    var sy = getDayMeta(year, month, y).isSunday ? 1 : 0;
+                    return (sx - sy) || (x - y);
+                });
+                rests.forEach(function(d, i) { matrix[m.id][d].code = (i < needNB) ? "NB" : "N"; });
+            });
 
             return matrix;
         }
@@ -3017,9 +3272,11 @@
             try {
                 var savedUserId = parseInt(localStorage.getItem(STORAGE_KEY_USER), 10);
                 var found = appState.staffList.find(function(s) { return s.id === savedUserId; });
-                currentUser = found || appState.staffList[0];
+                // Thiết bị mới chưa chọn người: không mặc định là quản lý, yêu cầu chọn tên (quản lý phải nhập PIN)
+                currentUser = found || appState.staffList.find(function(s) { return !s.isAdmin; }) || appState.staffList[0];
+                if (!found) setTimeout(function() { openSwitchUserModal(); }, 700);
             } catch (e) {
-                currentUser = appState.staffList[0];
+                currentUser = appState.staffList.find(function(s) { return !s.isAdmin; }) || appState.staffList[0];
             }
 
             try {
@@ -3168,6 +3425,24 @@
             showZaloToast(title, body);
         }
 
+        function getStaffById(id) {
+            for (var i = 0; i < appState.staffList.length; i++) {
+                if (appState.staffList[i].id === id) return appState.staffList[i];
+            }
+            return null;
+        }
+
+        function getStatsYear() {
+            var el = document.getElementById("statsYearSelect");
+            return (el && parseInt(el.value, 10)) || 2026;
+        }
+
+        function esc(v) {
+            return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
+                return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+            });
+        }
+
         function showZaloToast(title, body) {
             var container = document.getElementById("zaloToastContainer");
             var el = document.createElement("div");
@@ -3177,8 +3452,8 @@
                     '<span style="font-size:11px; font-weight:800; color:#2563eb;">🔔 P. CHIẾT – ĐÓNG GÓI</span>' +
                     '<span style="font-size:10px; color:#94a3b8;">Vừa xong</span>' +
                 '</div>' +
-                '<div style="font-weight:800; font-size:13px; color:#0f172a; margin-bottom:2px;">' + title + '</div>' +
-                '<div style="font-size:12px; color:#475569; line-height:1.35;">' + body + '</div>';
+                '<div style="font-weight:800; font-size:13px; color:#0f172a; margin-bottom:2px;">' + esc(title) + '</div>' +
+                '<div style="font-size:12px; color:#475569; line-height:1.35;">' + esc(body) + '</div>';
             container.appendChild(el);
             setTimeout(function() {
                 el.style.opacity = "0";
@@ -3207,10 +3482,10 @@
                 html +=
                     '<div style="background:' + bg + '; border:1px solid ' + bd + '; border-radius:10px; padding:8px 10px;">' +
                         '<div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b; margin-bottom:2px;">' +
-                            '<strong style="color:#1e3a8a;">' + n.title + '</strong>' +
-                            '<span>' + n.time + '</span>' +
+                            '<strong style="color:#1e3a8a;">' + esc(n.title) + '</strong>' +
+                            '<span>' + esc(n.time) + '</span>' +
                         '</div>' +
-                        '<div style="font-size:12px; color:#334155;">' + n.body + '</div>' +
+                        '<div style="font-size:12px; color:#334155;">' + esc(n.body) + '</div>' +
                     '</div>';
             }
             listEl.innerHTML = html;
@@ -3281,8 +3556,8 @@
             var formSenderEl = document.getElementById("formSenderName");
             if (formSenderEl) {
                 formSenderEl.innerHTML =
-                    '<span class="sender-name-label">' + currentUser.name + '</span>' +
-                    '<span class="sender-role-badge">' + currentUser.roleTitle + '</span>';
+                    '<span class="sender-name-label">' + esc(currentUser.name) + '</span>' +
+                    '<span class="sender-role-badge">' + esc(currentUser.roleTitle) + '</span>';
             }
 
             updateFormShiftPreview();
@@ -3298,7 +3573,7 @@
                 var s = appState.staffList[i];
                 var selectedAttr = (s.id === currentUser.id) ? " selected" : "";
                 var admTag = s.isAdmin ? " [Quản lý]" : "";
-                opts += '<option value="' + s.id + '"' + selectedAttr + '>' + s.name + ' — ' + s.roleTitle + admTag + '</option>';
+                opts += '<option value="' + s.id + '"' + selectedAttr + '>' + esc(s.name) + ' — ' + esc(s.roleTitle) + admTag + '</option>';
             }
             sel.innerHTML = opts;
             document.getElementById("switchUserModal").classList.remove("hidden");
@@ -3308,9 +3583,82 @@
             document.getElementById("switchUserModal").classList.add("hidden");
         }
 
+        // ---- MÃ PIN cho tài khoản Trưởng phòng / Quyền Trợ lý ----
+        var pinTarget = null, pinFails = 0, pinLockedUntil = 0;
+
+        async function hashPin(staffId, pin) {
+            var text = "pcdg:" + staffId + ":" + pin;
+            try {
+                var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+                return Array.prototype.map.call(new Uint8Array(buf), function(b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+            } catch (e) {
+                var h = 5381;
+                for (var i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+                return "x" + h.toString(16);
+            }
+        }
+
+        function closePinModal() {
+            document.getElementById("pinModal").classList.add("hidden");
+            document.getElementById("pinInput1").value = "";
+            document.getElementById("pinInput2").value = "";
+            pinTarget = null;
+        }
+
+        function openPinModal(staff) {
+            pinTarget = staff;
+            if (!appState.pins) appState.pins = {};
+            var creating = !appState.pins[staff.id];
+            document.getElementById("pinTitle").innerText = creating ? "Tạo mã PIN cho " + staff.name : "Nhập mã PIN — " + staff.name;
+            document.getElementById("pinHint").innerText = creating ? "Lần đầu: tạo PIN 4–6 chữ số. Hãy tự tạo ngay, đừng để người khác tạo trước." : "Tài khoản quản lý cần mã PIN.";
+            document.getElementById("pinInput2").classList.toggle("hidden", !creating);
+            document.getElementById("pinInput1").placeholder = creating ? "PIN mới (4–6 số)" : "Mã PIN";
+            document.getElementById("pinError").innerText = "";
+            document.getElementById("pinModal").classList.remove("hidden");
+            setTimeout(function() { document.getElementById("pinInput1").focus(); }, 50);
+        }
+
+        async function submitPin() {
+            if (!pinTarget) return;
+            var errEl = document.getElementById("pinError");
+            if (Date.now() < pinLockedUntil) {
+                errEl.innerText = "Nhập sai nhiều lần. Thử lại sau " + Math.ceil((pinLockedUntil - Date.now()) / 1000) + " giây.";
+                return;
+            }
+            var pin = document.getElementById("pinInput1").value.trim();
+            if (!/^\d{4,6}$/.test(pin)) { errEl.innerText = "PIN phải gồm 4–6 chữ số."; return; }
+            if (!appState.pins) appState.pins = {};
+            var target = pinTarget;
+            var hashed = await hashPin(target.id, pin);
+
+            if (!appState.pins[target.id]) {
+                if (pin !== document.getElementById("pinInput2").value.trim()) { errEl.innerText = "Hai lần nhập PIN chưa khớp."; return; }
+                appState.pins[target.id] = hashed;
+                saveState(true);
+            } else if (appState.pins[target.id] !== hashed) {
+                pinFails++;
+                if (pinFails >= 5) { pinLockedUntil = Date.now() + 30000; pinFails = 0; errEl.innerText = "Sai 5 lần. Khóa 30 giây."; }
+                else errEl.innerText = "Sai PIN (" + pinFails + "/5).";
+                return;
+            }
+            pinFails = 0;
+            closePinModal();
+            finishSwitchUser(target);
+        }
+
         function confirmSwitchUser() {
             var id = parseInt(document.getElementById("userSelectDropdown").value, 10);
             var found = appState.staffList.find(function(s) { return s.id === id; });
+            if (!found) return;
+            if (found.isAdmin && !(currentUser && currentUser.id === found.id)) {
+                closeSwitchUserModal();
+                openPinModal(found);
+                return;
+            }
+            finishSwitchUser(found);
+        }
+
+        function finishSwitchUser(found) {
             if (found) {
                 currentUser = found;
                 try { localStorage.setItem(STORAGE_KEY_USER, String(found.id)); } catch (e) {}
@@ -3355,9 +3703,13 @@
         function applyQuickRange(type) {
             var startEl = document.getElementById("viewStartDate");
             var endEl = document.getElementById("viewEndDate");
-            if (type === "nov") {
-                startEl.value = "2026-11-01";
-                endEl.value = "2026-11-30";
+            if (type === "thisMonth" || type === "nextMonth") {
+                var todayStr = document.getElementById("systemTodayInput").value || getRealTimeTodayStr();
+                var base = new Date(todayStr + "T00:00:00");
+                var y0 = base.getFullYear(), m0 = base.getMonth() + (type === "nextMonth" ? 1 : 0);
+                var first = new Date(y0, m0, 1), last = new Date(y0, m0 + 1, 0);
+                startEl.value = toDateStr(first.getFullYear(), first.getMonth() + 1, 1);
+                endEl.value = toDateStr(last.getFullYear(), last.getMonth() + 1, last.getDate());
             } else if (type === "next7") {
                 var today = document.getElementById("systemTodayInput").value || getRealTimeTodayStr();
                 var d1 = new Date(today + "T00:00:00");
@@ -3365,9 +3717,6 @@
                 d2.setDate(d2.getDate() + 6);
                 startEl.value = toDateStr(d1.getFullYear(), d1.getMonth() + 1, d1.getDate());
                 endEl.value = toDateStr(d2.getFullYear(), d2.getMonth() + 1, d2.getDate());
-            } else if (type === "dec") {
-                startEl.value = "2026-12-01";
-                endEl.value = "2026-12-31";
             }
             renderSheet1();
         }
@@ -3404,6 +3753,19 @@
             var range = getDateRange(startStr, endStr);
             if (range.length === 0) return;
 
+            // Cảnh báo nếu khoảng ngày đã có lịch được Upload (công khai)
+            var publishedCount = 0;
+            for (var pr = 0; pr < range.length; pr++) {
+                var pmk = range[pr].monthKey;
+                for (var ps = 0; ps < appState.staffList.length; ps++) {
+                    var pc = appState.schedules[pmk] && appState.schedules[pmk][appState.staffList[ps].id] && appState.schedules[pmk][appState.staffList[ps].id][range[pr].day];
+                    if (pc && pc.published) publishedCount++;
+                }
+            }
+            if (publishedCount > 0 && !confirm("Khoảng ngày này có " + publishedCount + " ô lịch ĐÃ UPLOAD (công khai).\nXếp Nháp sẽ ghi đè các ô đó (đổi ca và nghỉ đã duyệt vẫn được giữ). Tiếp tục?")) {
+                return;
+            }
+
             recordUndoSnapshot("sheet1");
             var mode = document.getElementById("rotationModeSelect").value;
             var monthsMap = {};
@@ -3435,6 +3797,7 @@
                             subNote: sanitizeSubNote(genCell.subNote),
                             published: prevPub
                         };
+                        if (genCell.locked) appState.schedules[mk][st.id][r.day].locked = true;
                     }
                 }
             }
@@ -3684,7 +4047,7 @@
             }
             deletingStaffId = staffId;
             document.getElementById("deleteStaffPrompt").innerHTML =
-                "Bạn có chắc chắn muốn xóa thành viên <strong>" + st.name + "</strong> (" + st.roleTitle + ") khỏi bảng lịch làm việc P. Chiết – Đóng Gói?";
+                "Bạn có chắc chắn muốn xóa thành viên <strong>" + esc(st.name) + "</strong> (" + esc(st.roleTitle) + ") khỏi bảng lịch làm việc P. Chiết – Đóng Gói?";
             document.getElementById("confirmDeleteStaffModal").classList.remove("hidden");
         }
 
@@ -3703,6 +4066,12 @@
                 for (var i = 0; i < mKeys.length; i++) {
                     delete appState.schedules[mKeys[i]][removed.id];
                 }
+                // Dọn đơn và số liệu thống kê của người bị xóa để tránh lỗi khi duyệt và tránh người mới trùng id thừa hưởng dữ liệu cũ
+                appState.requests = appState.requests.filter(function(r) { return r.senderId !== removed.id; });
+                appState.requests.forEach(function(r) { if (r.partnerId === removed.id) r.partnerId = null; });
+                Object.keys(appState.statsOverrides || {}).forEach(function(k) {
+                    if (appState.statsOverrides[k]) delete appState.statsOverrides[k][removed.id];
+                });
                 showZaloToast("Đã bớt thành viên", "Đã xóa " + removed.name + " khỏi bảng lịch làm việc.");
             }
             closeDeleteStaffModal();
@@ -3807,9 +4176,9 @@
                         '<div class="name-row-flex">' +
                             '<div style="overflow:hidden; text-overflow:ellipsis;">' +
                                 '<div class="staff-fullname' + nameEditCls + '"' + nameClickAttr + '>' +
-                                    '<span class="stt-pill">' + realIdx + '</span>' + st.name + meBadgeHtml +
+                                    '<span class="stt-pill">' + realIdx + '</span>' + esc(st.name) + meBadgeHtml +
                                 '</div>' +
-                                '<div class="staff-role" style="padding-left:25px;">' + st.roleTitle + '</div>' +
+                                '<div class="staff-role" style="padding-left:25px;">' + esc(st.roleTitle) + '</div>' +
                             '</div>' +
                             delBtnHtml +
                         '</div>' +
@@ -4018,7 +4387,15 @@
             if (cell) {
                 var cleanLabel = sanitizeSubNote(noteLabel);
                 cell.subNote = (cell.subNote === cleanLabel) ? "" : cleanLabel;
-                saveState(true);
+                if (cell.published) {
+                    var stN = getStaffById(staffId);
+                    var tN = "Điều chỉnh lịch ngày " + pad2(popoverTarget.day) + "/" + pad2(popoverTarget.month);
+                    var bN = currentUser.name + " đã cập nhật ghi chú lịch của " + (stN ? stN.name : "nhân sự") + " ngày " + pad2(popoverTarget.day) + "/" + pad2(popoverTarget.month) + ".";
+                    pushNotification(tN, bN);
+                    saveState(true, tN, bN);
+                } else {
+                    saveState(true);
+                }
                 renderSheet1();
             }
             closeShiftPopover();
@@ -4122,7 +4499,7 @@
                 var s = appState.staffList[i];
                 if (s.id === currentUser.id) continue;
                 var selAttr = (String(s.id) === prevVal) ? " selected" : "";
-                html += '<option value="' + s.id + '"' + selAttr + '>' + s.name + ' — ' + s.roleTitle + '</option>';
+                html += '<option value="' + s.id + '"' + selAttr + '>' + esc(s.name) + ' — ' + esc(s.roleTitle) + '</option>';
             }
             sel.innerHTML = html;
         }
@@ -4185,7 +4562,7 @@
             var leaveCode = document.getElementById("reqLeaveCode").value;
             var targetShift = document.getElementById("reqTargetShift").value;
             var partnerVal = document.getElementById("reqPartnerSelect").value;
-            var partnerId = partnerVal ? parseInt(partnerVal, 10) : null;
+            var partnerId = (reqFormMode === "SWAP" && partnerVal) ? parseInt(partnerVal, 10) : null;
 
             if (editingReqId) {
                 var req = appState.requests.find(function(r) { return r.id === editingReqId; });
@@ -4286,22 +4663,19 @@
             if (req.senderId !== currentUser.id) return;
             recordUndoSnapshot("sheet2");
 
-            if (req.status === "APPROVED") {
-                var mk = toMonthKey(req.year, req.month);
-                var cell = appState.schedules[mk] && appState.schedules[mk][req.senderId] && appState.schedules[mk][req.senderId][req.day];
-                if (cell && cell.baseCode) {
-                    cell.code = cell.baseCode;
-                    cell.subNote = "";
-                }
-            }
-
+            // Chỉ xóa bản ghi. Đơn đã duyệt đã cập nhật lịch: xóa lịch sử KHÔNG được đổi lại lịch làm việc.
+            var wasPending = (req.status === "PENDING");
             if (editingReqId === reqId) cancelEditRequest();
             appState.requests.splice(idx, 1);
 
-            var title = currentUser.name + " đã thu hồi / xóa lịch sử đăng ký";
-            var body = "Đã xóa mục đăng ký ngày " + pad2(req.day) + "/" + pad2(req.month) + "/" + req.year + ".";
-            pushNotification(title, body);
-            saveState(true);
+            if (wasPending) {
+                var title = currentUser.name + " đã thu hồi đăng ký";
+                var body = "Đã thu hồi yêu cầu ngày " + pad2(req.day) + "/" + pad2(req.month) + "/" + req.year + ".";
+                pushNotification(title, body);
+                saveState(true, title, body);
+            } else {
+                saveState(true);
+            }
             refreshAllUI();
         }
 
@@ -4320,15 +4694,32 @@
         }
 
         function reviewRequest(reqId, decision) {
-            if (!currentUser.isAdmin) {
+            if (!isEffectiveAdmin()) {
                 showZaloToast("Không đủ quyền hạn", "Chỉ Trưởng phòng hoặc Quyền Trợ lý mới được xác nhận Cho phép / Không cho phép.");
                 return;
             }
             var req = appState.requests.find(function(r) { return r.id === reqId; });
             if (!req || req.status !== "PENDING") return;
 
+            if (decision === "APPROVED" && req.senderId === currentUser.id) {
+                showZaloToast("Không thể tự duyệt", "Yêu cầu của chính bạn cần Trưởng phòng hoặc Quyền Trợ lý còn lại xác nhận.");
+                return;
+            }
+
             var mk = toMonthKey(req.year, req.month);
             ensureMonthExists(req.year, req.month);
+
+            if (decision === "APPROVED") {
+                if (!appState.schedules[mk] || !appState.schedules[mk][req.senderId]) {
+                    showZaloToast("Không thể duyệt", "Người gửi không còn trong bảng lịch (có thể đã bị xóa). Hãy từ chối yêu cầu này.");
+                    return;
+                }
+                var senderNowCell = appState.schedules[mk][req.senderId][req.day];
+                if (req.currentShift !== "Chưa xếp" && senderNowCell && senderNowCell.code !== req.currentShift) {
+                    showZaloToast("Lịch đã thay đổi", "Ca ngày " + pad2(req.day) + "/" + pad2(req.month) + " của " + req.senderName + " nay là [" + senderNowCell.code + "], khác lúc gửi đơn [" + req.currentShift + "]. Hãy từ chối và nhờ gửi lại.");
+                    return;
+                }
+            }
 
             if (decision === "APPROVED") {
                 if (req.type === "SWAP") {
@@ -4338,7 +4729,8 @@
                         return;
                     }
                     if (req.partnerId) {
-                        var violP = checkK3ToHCViolation(req.partnerId, req.year, req.month, req.day, req.currentShift);
+                        var senderCodeForPartner = (senderNowCell && senderNowCell.code) || req.currentShift;
+                        var violP = checkK3ToHCViolation(req.partnerId, req.year, req.month, req.day, senderCodeForPartner);
                         if (violP.violated) {
                             var pStaff = appState.staffList.find(function(x) { return x.id === req.partnerId; });
                             showZaloToast("🚫 Vi phạm quy tắc: sau Ca 3 không xếp HC / Ca 1", (pStaff ? pStaff.name + ": " : "") + violP.message);
@@ -4370,7 +4762,7 @@
                     if (req.partnerId && appState.schedules[mk][req.partnerId]) {
                         var pOld = appState.schedules[mk][req.partnerId][req.day] || {};
                         appState.schedules[mk][req.partnerId][req.day] = {
-                            code: req.currentShift,
+                            code: oldCell.code || req.currentShift,
                             baseCode: pOld.baseCode || pOld.code,
                             subNote: "Đổi ca",
                             published: pOld.published
@@ -4474,14 +4866,14 @@
                 }
 
                 var editedSpan = req.editedAt ? (" (Sửa " + req.editedAt + ")") : "";
-                var partnerLine = partner ? ('<div>• Đề xuất đổi cùng: <strong>' + partner.name + '</strong></div>') : "";
+                var partnerLine = partner ? ('<div>• Đề xuất đổi cùng: <strong>' + esc(partner.name) + '</strong></div>') : "";
                 var actionsDiv = actionsHtml ? ('<div class="req-actions">' + actionsHtml + '</div>') : "";
 
                 html +=
                     '<div class="req-card ' + cardCls + '">' +
                         '<div class="req-header">' +
                             '<div>' +
-                                '<strong style="font-size:13.5px; color:#0f172a;">' + req.senderName + '</strong>' +
+                                '<strong style="font-size:13.5px; color:#0f172a;">' + esc(req.senderName) + '</strong>' +
                                 '<span style="font-size:11px; color:#64748b;"> • ' + req.senderRole + ' • Lúc ' + req.createdAt + editedSpan + '</span>' +
                             '</div>' +
                             statusPill +
@@ -4490,7 +4882,7 @@
                             '<div style="font-weight:800; color:#1e40af; margin-bottom:2px;">' + typeLabel + '</div>' +
                             '<div>• Ngày đăng ký: <strong>' + pad2(req.day) + '/' + pad2(req.month) + '/' + req.year + '</strong> (Lịch hiện tại: <strong>' + req.currentShift + '</strong>)</div>' +
                             partnerLine +
-                            '<div>• Lý do: <em style="color:#475569;">' + (req.reason || "(Không ghi lý do)") + '</em></div>' +
+                            '<div>• Lý do: <em style="color:#475569;">' + esc(req.reason || "(Không ghi lý do)") + '</em></div>' +
                         '</div>' +
                         actionsDiv +
                     '</div>';
@@ -4507,23 +4899,30 @@
             if (!appState.statsOverrides[monthKey]) appState.statsOverrides[monthKey] = {};
             if (!appState.statsOverrides[monthKey][staffId]) appState.statsOverrides[monthKey][staffId] = {};
             appState.statsOverrides[monthKey][staffId][fieldName] = val;
-            saveState(true);
-            showZaloToast("Đã lưu số liệu thống kê", "Dữ liệu Thống Kê Tháng đã được cập nhật trực tiếp.");
+            var stS = getStaffById(staffId);
+            var tS = "Cập nhật thống kê tháng " + monthKey.split("-").reverse().join("/");
+            var bS = currentUser.name + " đã sửa số liệu thống kê của " + (stS ? stS.name : "nhân sự") + ".";
+            pushNotification(tS, bS);
+            saveState(true, tS, bS);
         }
 
         function resetMonthStatsOverride() {
             if (!isEffectiveAdmin()) return;
             recordUndoSnapshot("sheet3");
             var month = parseInt(document.getElementById("statsMonthSelect").value, 10) || 12;
-            var mk = toMonthKey(2026, month);
+            var yR = getStatsYear();
+            var mk = toMonthKey(yR, month);
             delete appState.statsOverrides[mk];
-            saveState(true);
+            var tR = "Tính lại thống kê tháng " + pad2(month) + "/" + yR;
+            var bR = currentUser.name + " đã đặt lại số liệu thống kê tháng " + pad2(month) + " về tính tự động.";
+            pushNotification(tR, bR);
+            saveState(true, tR, bR);
             renderSheet3();
-            showZaloToast("Đã tính lại từ lịch", "Khôi phục toàn bộ số liệu Tháng " + month + "/2026 từ bảng lịch làm việc.");
+            showZaloToast("Đã tính lại từ lịch", "Khôi phục toàn bộ số liệu Tháng " + month + "/" + yR + " từ bảng lịch làm việc.");
         }
 
         function renderSheet3() {
-            var year = 2026;
+            var year = getStatsYear();
             var month = parseInt(document.getElementById("statsMonthSelect").value, 10) || 12;
             ensureMonthExists(year, month);
 
@@ -4590,7 +4989,7 @@
                 tbodyHtml +=
                     '<td class="col-sticky-name">' +
                         '<div class="staff-fullname">' +
-                            '<span class="stt-pill">' + realIdx + '</span>' + st.name + meBadgeHtml +
+                            '<span class="stt-pill">' + realIdx + '</span>' + esc(st.name) + meBadgeHtml +
                         '</div>' +
                     '</td>';
 
@@ -4672,7 +5071,7 @@
             for (var sIdx = 0; sIdx < visibleStaff.length; sIdx++) {
                 var st = visibleStaff[sIdx];
                 var grpBg = (st.group === "A") ? "#eff6ff" : ((st.group === "B") ? "#f0fdf4" : ((st.group === "C") ? "#fffbeb" : "#ffffff"));
-                tbl += '<tr><td>' + (sIdx + 1) + '</td><td class="left" style="background:' + grpBg + ';"><b>' + st.name + '</b></td>';
+                tbl += '<tr><td>' + (sIdx + 1) + '</td><td class="left" style="background:' + grpBg + ';"><b>' + esc(st.name) + '</b></td>';
                 for (var cIdx = 0; cIdx < range.length; cIdx++) {
                     var dr = range[cIdx];
                     var cell = appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][st.id] && appState.schedules[dr.monthKey][st.id][dr.day];
@@ -4690,7 +5089,7 @@
 
         function exportStatsCSV() {
             var month = parseInt(document.getElementById("statsMonthSelect").value, 10) || 12;
-            var year = 2026;
+            var year = getStatsYear();
             var mk = toMonthKey(year, month);
             var matrix = appState.schedules[mk];
             var quota = getMonthQuota(year, month);
@@ -4723,7 +5122,7 @@
                 var compRemainVal = (ov.compRemain !== undefined) ? ov.compRemain : Math.max(0, quota.compDays - nbCnt);
                 var annualRemainVal = (ov.annualRemain !== undefined) ? ov.annualRemain : Math.max(0, st.annualLeave - leaveCnt);
 
-                tbl += '<tr><td>' + (i + 1) + '</td><td class="left"><b>' + st.name + '</b></td><td class="k1">' + workVal + '</td><td style="background:#fffaf5;">' + nVal + '</td><td style="background:#fffaf5;">' + nbVal + '</td><td class="p">' + leaveVal + '</td><td class="hc">' + offRemainVal + '</td><td class="hc">' + compRemainVal + '</td><td class="hc">' + annualRemainVal + '</td></tr>';
+                tbl += '<tr><td>' + (i + 1) + '</td><td class="left"><b>' + esc(st.name) + '</b></td><td class="k1">' + workVal + '</td><td style="background:#fffaf5;">' + nVal + '</td><td style="background:#fffaf5;">' + nbVal + '</td><td class="p">' + leaveVal + '</td><td class="hc">' + offRemainVal + '</td><td class="hc">' + compRemainVal + '</td><td class="hc">' + annualRemainVal + '</td></tr>';
             }
             tbl += '</tbody></table>';
 
