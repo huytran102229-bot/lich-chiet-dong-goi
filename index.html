@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.2)</title>
+    <title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.3)</title>
     <style>
         /* ==========================================================================
            100% PURE CSS NỘI TUYẾN — GIAO DIỆN V1.8 + TÍNH NĂNG TỔNG HỢP (xem số phiên bản ở APP_VERSION)
@@ -547,6 +547,7 @@
         .sh-HC { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
         .sh-N  { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
         .sh-NB { background: #e0e7ff; color: #3730a3; border-color: #a5b4fc; }
+        .sh-NONE { background: #ffffff; color: #94a3b8; border: 1px dashed #cbd5e1; }
         .sh-P  { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
 
         /* ================= SCHEDULE TABLE ================= */
@@ -565,9 +566,21 @@
             -webkit-overflow-scrolling: touch;
         }
 
+        /* Bảng lịch Sheet 1: hiện đầy đủ tất cả hàng, cuộn trang bằng con lăn; chỉ cuộn ngang khi nhiều ngày */
+        .table-scroll.sched-full {
+            max-height: none;
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+        table.sched-table col.col-name { width: var(--name-w); }
+        table.sched-table col.col-day  { width: var(--day-w); }
+
         table.sched-table {
-            width: max-content;
-            min-width: 100%;
+            --name-w: 210px;
+            --day-w: 52px;
+            --day-count: 15;
+            width: calc(var(--name-w) + var(--day-count) * var(--day-w));
+            min-width: 0;
             table-layout: fixed;
             border-collapse: separate;
             border-spacing: 0;
@@ -1141,7 +1154,7 @@
             #viewStartDate, #viewEndDate { width: 118px; min-width: 118px; padding: 4px 5px !important; font-size: 12px !important; }
             .user-role-tag { display: none; }
             .user-pill strong { max-width: 190px; }
-            table.sched-table { font-size: 11px; }
+            table.sched-table { font-size: 11px; --name-w: 104px; --day-w: 42px; }
             table.sched-table th, table.sched-table td { width: 42px; min-width: 42px; max-width: 42px; padding: 3px 1px; }
             .col-sticky-name { width: 104px !important; min-width: 104px !important; max-width: 104px !important; padding: 3px 5px !important; }
             .staff-fullname { font-size: 10.5px; white-space: normal; line-height: 1.15; }
@@ -1173,7 +1186,7 @@
                 <div>
                     <div class="brand-title">
                         <span>Lịch Làm Việc P. Chiết – Đóng Gói</span>
-                        <span class="version-badge version-badge-btn" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản cập nhật mới">V2.2</span>
+                        <span class="version-badge version-badge-btn" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản cập nhật mới">V2.3</span>
                         <button type="button" id="cloudSyncPill" class="cloud-pill-btn" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ Firebase Realtime Database & Push Server">☁️<span class="hide-m"> Cấu hình đồng bộ</span></button>
                     </div>
                 </div>
@@ -1247,7 +1260,7 @@
                     <button type="button" class="btn-chip" onclick="applyQuickRange('thisMonth')">Tháng này</button>
                     <button type="button" class="btn-chip" onclick="applyQuickRange('nextMonth')">Tháng sau</button>
                     <button type="button" id="btnUndoSheet1" class="btn-chip" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="undoAction('sheet1')" title="Hoàn tác thao tác trước (chỉ Trưởng phòng & Quyền Trợ lý)">↶ Undo</button>
-                    <button type="button" id="btnRefreshSheet1" class="btn-chip" style="background:#dbeafe; color:#1e40af; border-color:#60a5fa;" onclick="refreshSheet('sheet1')" title="Làm mới dữ liệu lịch (chỉ Trưởng phòng & Quyền Trợ lý)">🔄 Làm mới</button>
+                    <button type="button" id="btnRefreshSheet1" class="btn-chip" style="background:#dbeafe; color:#1e40af; border-color:#60a5fa;" onclick="clearScheduleRange()" title="Làm trống lịch trong khoảng ngày đang chọn trên thanh này (chỉ Trưởng phòng & Quyền Trợ lý)">🔄 Làm mới</button>
                     <span id="monthQuotaInfo" style="font-size:11.5px; font-weight:700; color:#1e40af; background:#eff6ff; padding:3px 8px; border-radius:6px;">T12/2026: 24 công • 6 nghỉ</span>
                     <span id="uploadSummaryBadge" class="status-pill pill-green" style="font-size:10.5px;">Upload: 7/15</span>
                 </div>
@@ -1271,12 +1284,23 @@
             <div id="adminScheduleBox" class="admin-box hidden" style="margin-top:8px; padding:8px 10px;">
                 <div class="control-row" style="justify-content:space-between;">
                     <div class="control-row">
-                        <select id="rotationModeSelect" class="input-control" style="padding:5px 8px; font-size:12px;" onchange="updateRotationRuleBadge()">
+                        <select id="rotationModeSelect" class="input-control" style="padding:5px 8px; font-size:12px;" onchange="updateRotationRuleBadge(); syncCycleAnchorUI()">
                             <option value="up">Đi ca LÊN (12h)</option>
                             <option value="down">Đi ca XUỐNG (8h)</option>
                         </select>
                         <button type="button" class="btn btn-dark" style="padding:5px 10px; font-size:12px;" onclick="generateBalancedDraftSchedule()">✨ Xếp Nháp</button>
                         <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="openUploadModal()">☁️ Upload</button>
+                        <div class="control-row" style="background:#f0f9ff; border:1px solid #7dd3fc; padding:4px 8px; border-radius:9px;">
+                            <span style="font-size:11.5px; font-weight:800; color:#075985;" title="Chọn ngày bắt đầu chu kỳ 3 ngày và ca của từng kíp tại ngày đó; từ ngày này lịch tự tính tiếp theo, các ngày trước giữ nguyên">🔁 Chu kỳ từ:</span>
+                            <input type="date" id="cycleAnchorDate" class="input-control" style="padding:4px 6px; font-size:12px;" onchange="syncCycleAnchorUI()">
+                            <span style="font-size:11.5px; font-weight:700;">A</span>
+                            <select id="cycleShiftA" class="input-control" style="padding:4px 6px; font-size:12px;"><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option><option value="N">N</option></select>
+                            <span style="font-size:11.5px; font-weight:700;">B</span>
+                            <select id="cycleShiftB" class="input-control" style="padding:4px 6px; font-size:12px;"><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option><option value="N">N</option></select>
+                            <span style="font-size:11.5px; font-weight:700;">C</span>
+                            <select id="cycleShiftC" class="input-control" style="padding:4px 6px; font-size:12px;"><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option><option value="N">N</option></select>
+                            <button type="button" class="btn btn-dark" style="padding:5px 10px; font-size:12px;" onclick="applyCycleFromDate()" title="Xếp lịch từ ngày này đến hết khoảng ngày trên thanh">✓ Xếp từ ngày này</button>
+                        </div>
                     </div>
 
                     <div class="control-row" style="background:#fffbeb; border:1px solid #fcd34d; padding:4px 8px; border-radius:9px;">
@@ -1320,8 +1344,9 @@
 
         <!-- Bảng Lịch Làm Việc -->
         <div class="table-card">
-            <div class="table-scroll">
+            <div class="table-scroll sched-full">
                 <table class="sched-table" id="scheduleTable">
+                    <colgroup id="scheduleCols"></colgroup>
                     <thead id="scheduleHead"></thead>
                     <tbody id="scheduleBody"></tbody>
                     <tfoot id="scheduleFoot"></tfoot>
@@ -1506,6 +1531,7 @@
                             <th style="background:#fff7ed; color:#9a3412; min-width:74px;">Phép (P)</th>
                             <th style="background:#dcfce7; color:#14532d; min-width:84px; border-left:2px solid #86efac;">Nghỉ còn lại</th>
                             <th style="background:#dcfce7; color:#14532d; min-width:82px;">Bù còn lại</th>
+                            <th style="background:#dcfce7; color:#14532d; min-width:92px;" title="Số ngày phép cả năm do Trưởng phòng đặt (+ cộng dồn tối đa 5 ngày từ năm trước)">Phép năm</th>
                             <th style="background:#dcfce7; color:#14532d; min-width:86px;">Phép còn lại</th>
                         </tr>
                     </thead>
@@ -1779,7 +1805,7 @@
         // PHIÊN BẢN ỨNG DỤNG — CHỈ SỬA Ở ĐÂY. Mỗi lần chỉnh sửa, số này được tăng lên.
         // Khi đẩy bản mới lên GitHub, mọi máy đang mở sẽ tự phát hiện số này đổi và tự tải lại.
         // ======================================================================
-        var APP_VERSION = "2.2";
+        var APP_VERSION = "2.3";
 
         function compareVersions(a, b) {
             var pa = String(a).split(".");
@@ -1975,6 +2001,10 @@
             }
         }
 
+        // Cấu hình mặc định gắn sẵn trong app: nhập 1 lần ở đây, các thiết bị và các lần cập nhật sau không phải nhập lại
+        var DEFAULT_FIREBASE_JSON = '{"databaseURL":"https://lich-lam-viec-cdg-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"lich-lam-viec-cdg"}';
+        var DEFAULT_PUSH_SERVER_URL = "https://lich-cdg-push.onrender.com";
+
         function getCloudConfig() {
             var def = {
                 firebaseJson: "",
@@ -1985,9 +2015,12 @@
                 var raw = localStorage.getItem("pc_dg_shift_scheduler_v19_cloud");
                 if (raw) {
                     var parsed = JSON.parse(raw);
-                    return Object.assign(def, parsed || {});
+                    def = Object.assign(def, parsed || {});
                 }
             } catch (e) {}
+            if (!String(def.firebaseJson || "").trim()) def.firebaseJson = DEFAULT_FIREBASE_JSON;
+            if (!String(def.pushServerUrl || "").trim()) def.pushServerUrl = DEFAULT_PUSH_SERVER_URL;
+            if (!String(def.roomId || "").trim()) def.roomId = "p-chiet-dong-goi-main";
             return def;
         }
 
@@ -2754,7 +2787,58 @@
             };
         }
 
-        // 3. THUẬT TOÁN XẾP LỊCH CÂN BẰNG ĐỦ 24 CÔNG & ĐỦ NGÀY NGHỈ TRONG THÁNG
+        // ===== CHU KỲ ĐẢO CA 3 NGÀY (theo lịch thực tế, mốc 01/12/2026) =====
+        // Ca xuống: K1 x3 -> K3 x3 -> K2 x3 (liên tục). Ca lên: K1 x3 -> K2 x3 -> K3 x3 -> N x1.
+        // Ba kíp A/B/C lệch nhau 3 ngày. Ngày nghỉ/đổi ca chỉ chèn vào ô đó, chu kỳ vẫn chạy theo ngày.
+        var CYCLE_SEQ = {
+            down: ["K1", "K1", "K1", "K3", "K3", "K3", "K2", "K2", "K2"],
+            up:   ["K1", "K1", "K1", "K2", "K2", "K2", "K3", "K3", "K3", "N"]
+        };
+        var DEFAULT_CYCLE_ANCHORS = {
+            down: { "2026-12-01": { A: "K1", B: "K3", C: "K2" } },
+            up:   { "2026-12-01": { A: "K1", B: "K2", C: "K3" } }
+        };
+
+        function getCycleAnchors(mode) {
+            var m = (mode === "down") ? "down" : "up";
+            var a = appState.cycleAnchors && appState.cycleAnchors[m];
+            if (a && Object.keys(a).length) return a;
+            return DEFAULT_CYCLE_ANCHORS[m];
+        }
+
+        function setCycleAnchor(mode, dateStr, shifts) {
+            var m = (mode === "down") ? "down" : "up";
+            if (!appState.cycleAnchors) appState.cycleAnchors = {};
+            var cur = appState.cycleAnchors[m];
+            var copy = {};
+            Object.keys(getCycleAnchors(m)).forEach(function(k) {
+                if (k < dateStr) copy[k] = cur && cur[k] ? cur[k] : DEFAULT_CYCLE_ANCHORS[m][k];
+            });
+            copy[dateStr] = { A: shifts.A, B: shifts.B, C: shifts.C };
+            appState.cycleAnchors[m] = copy;
+        }
+
+        // Ca của kíp (A/B/C) tại một ngày theo chu kỳ 3 ngày
+        function getCycleShift(mode, group, year, month, day) {
+            var m = (mode === "down") ? "down" : "up";
+            var seq = CYCLE_SEQ[m];
+            var anchors = getCycleAnchors(m);
+            var dates = Object.keys(anchors).sort();
+            var t = Date.UTC(year, month - 1, day);
+            var pick = dates[0];
+            for (var i = 0; i < dates.length; i++) {
+                var p = parseDateStr(dates[i]);
+                if (Date.UTC(p.year, p.month - 1, p.day) <= t) pick = dates[i];
+            }
+            var ap = parseDateStr(pick);
+            var days = Math.round((t - Date.UTC(ap.year, ap.month - 1, ap.day)) / 86400000);
+            var startShift = (anchors[pick] && anchors[pick][group]) || "K1";
+            var startIdx = seq.indexOf(startShift);
+            if (startIdx < 0) startIdx = 0;
+            return seq[(((startIdx + days) % seq.length) + seq.length) % seq.length];
+        }
+
+        // 3. THUẬT TOÁN XẾP LỊCH THEO CHU KỲ 3 NGÀY, ĐỦ 3 CA MỖI NGÀY
         function buildBalancedMonthMatrix(year, month, mode, publishedDefault) {
             var totalDays = daysInMonth(year, month);
             var quota = getMonthQuota(year, month);
@@ -2765,21 +2849,13 @@
                 matrix[appState.staffList[i].id] = {};
             }
 
-            var seq = (mode === "down")
-                ? ["K1", "K1", "K1", "K3", "K3", "K3", "K2", "K2", "K2", "N", "N"]
-                : ["K1", "K1", "K1", "K2", "K2", "K2", "K3", "K3", "K3", "N", "N"];
-            var len = seq.length;
-            var groupOffset = { A: 0, B: 3, C: 7 };
-
             for (var d = 1; d <= totalDays; d++) {
                 var meta = getDayMeta(year, month, d);
                 for (var sIdx = 0; sIdx < appState.staffList.length; sIdx++) {
                     var st = appState.staffList[sIdx];
-                    if (groupOffset[st.group] !== undefined) {
-                        // chu kỳ liên tục qua các tháng (mốc 01/12/2026) để cuối tháng không bị gãy ca
-                        var dayIdx = Math.round((Date.UTC(year, month - 1, d) - Date.UTC(2026, 11, 1)) / 86400000);
-                        var idx = (((dayIdx + groupOffset[st.group]) % len) + len) % len;
-                        var code = seq[idx];
+                    if (st.group === "A" || st.group === "B" || st.group === "C") {
+                        // chu kỳ liên tục theo ngày (không gãy giữa các tháng)
+                        var code = getCycleShift(mode, st.group, year, month, d);
                         matrix[st.id][d] = { code: code, baseCode: code, subNote: "", published: publishedDefault };
                     } else {
                         var hcCode = meta.isSunday ? "N" : "HC";
@@ -2826,7 +2902,7 @@
             }
 
             // ==================================================================
-            // CÂN BẰNG LỊCH: (1) đủ 24 công/người, (2) mỗi ngày đủ cả 3 ca K1/K2/K3,
+            // BỔ SUNG NGƯỜI: (1) mỗi ngày đủ cả 3 ca K1/K2/K3 và đủ số người, (2) ngày nghỉ do Trưởng phòng/Trợ lý sắp xếp,
             // (3) không bao giờ xếp HC / K1 ngay sau Ca 3 (K3)
             // ==================================================================
             var SHIFT_LIST = ["K1", "K2", "K3"];
@@ -2901,25 +2977,6 @@
 
             var kipMembers = appState.staffList.filter(isKipMember);
 
-            // ---- Bước 1: Kíp thừa công thì cắt bớt (ưu tiên ngày ca đang dư người, kề ngày nghỉ) ----
-            kipMembers.forEach(function(m) {
-                var guard = 0;
-                while (workCountOf(m) > quotaFor(m) && guard++ < 45) {
-                    var bestDay = -1, bestScore = -1e9;
-                    for (var d = 1; d <= totalDays; d++) {
-                        var cell = matrix[m.id][d];
-                        if (cell.locked || !isWorkShiftCode(cell.code)) continue;
-                        var o = staffOn(d, cell.code);
-                        var score = o.total * 10;
-                        if (isOffCode(codeAt(m, d - 1)) || isOffCode(codeAt(m, d + 1))) score += 3;
-                        score += noiseOf(m, d);
-                        if (score > bestScore) { bestScore = score; bestDay = d; }
-                    }
-                    if (bestDay < 0) break;
-                    setCellCode(m, bestDay, "NB");
-                }
-            });
-
             // ---- Bước 2: Nhân sự dự phòng / Trưởng ca thay thế lấp các ca còn thiếu ----
             var tcSubs = appState.staffList.filter(function(s) {
                 return s.isShiftTC && (s.subType === "TC" || s.group === "SUB");
@@ -2989,6 +3046,8 @@
                             var critical = (cls < 2);
                             var cand = pickSub(d2, shx, needTC, critical);
                             if (!cand && needTC && occ.total === 0) cand = pickSub(d2, shx, false, critical);
+                            // chưa đủ người mà nhóm Dự phòng hết: gọi thêm Trưởng ca thay thế / Quyền Trợ lý
+                            if (!cand && !needTC && cls === 2) cand = pickSub(d2, shx, true, critical);
                             if (cand) {
                                 takeShift(cand, d2, shx, (needTC && cand.isShiftTC) ? "Thay TC" : "");
                                 progress = true;
@@ -2997,61 +3056,6 @@
                     }
                 }
             }
-
-            // ---- Bước 3: Đưa MỌI người về đúng 24 công ----
-            var balanceMember = function(m) {
-                var kip = isKipMember(m);
-                var canCoverShift = kip || isSubMember(m) || m.subType === "TC";
-                var guard = 0;
-
-                // Thừa công -> đổi bớt thành Nghỉ bù (NB)
-                while (workCountOf(m) > quotaFor(m) && guard++ < 60) {
-                    var bestD = -1, bestSc = -1e9;
-                    for (var d = 1; d <= totalDays; d++) {
-                        var c = matrix[m.id][d];
-                        if (c.locked || !isWorkShiftCode(c.code)) continue;
-                        var sc;
-                        if (c.code === "HC") {
-                            sc = 100;
-                            if (isOffCode(codeAt(m, d - 1)) || isOffCode(codeAt(m, d + 1))) sc += 20;
-                        } else {
-                            sc = staffOn(d, c.code).total * 5;
-                        }
-                        sc += noiseOf(m, d);
-                        if (sc > bestSc) { bestSc = sc; bestD = d; }
-                    }
-                    if (bestD < 0) break;
-                    setCellCode(m, bestD, "NB");
-                }
-
-                // Thiếu công -> đổi ngày nghỉ (N / NB, không phải Phép P, không khóa) thành ngày làm
-                guard = 0;
-                while (workCountOf(m) < quotaFor(m) && guard++ < 60) {
-                    var pick = null, pickScore = -1e9;
-                    for (var dd = 1; dd <= totalDays; dd++) {
-                        var cc = matrix[m.id][dd];
-                        if (cc.locked || (cc.code !== "N" && cc.code !== "NB")) continue;
-                        var options = kip ? SHIFT_LIST.slice() : ["HC"].concat(canCoverShift ? SHIFT_LIST : []);
-                        var isSun = getDayMeta(year, month, dd).isSunday;
-                        for (var oi = 0; oi < options.length; oi++) {
-                            var opt = options[oi];
-                            if (!legalCode(m, dd, opt)) continue;
-                            var score;
-                            if (opt === "HC") {
-                                score = isSun ? -5 : 5;
-                            } else {
-                                score = shiftNeed(dd, opt) * 10;
-                                if (codeAt(m, dd - 1) === opt) score += 3;
-                                if (codeAt(m, dd + 1) === opt) score += 3;
-                            }
-                            score += noiseOf(m, dd);
-                            if (score > pickScore) { pickScore = score; pick = { day: dd, code: opt }; }
-                        }
-                    }
-                    if (!pick) break;
-                    setCellCode(m, pick.day, pick.code, "");
-                }
-            };
 
             // ---- Bước 4: Rà soát lần cuối quy tắc "sau K3 không HC / K1" ----
             var fixK3Violations = function() {
@@ -3062,10 +3066,10 @@
                         var c = matrix[m.id][d];
                         if (c.locked) continue;
                         if (isForbiddenAfterK3(c.code) && codeAt(m, d - 1) === "K3") {
-                            setCellCode(m, d, (canShift && legalCode(m, d, "K2")) ? "K2" : "NB");
+                            setCellCode(m, d, (canShift && legalCode(m, d, "K2")) ? "K2" : "N");
                             changed = true;
                         } else if (c.code === "K3" && isForbiddenAfterK3(codeAt(m, d + 1)) && d === totalDays) {
-                            setCellCode(m, d, (canShift && legalCode(m, d, "K2")) ? "K2" : "NB");
+                            setCellCode(m, d, (canShift && legalCode(m, d, "K2")) ? "K2" : "N");
                             changed = true;
                         }
                     }
@@ -3073,10 +3077,8 @@
                 return changed;
             };
 
-            appState.staffList.forEach(balanceMember);
             for (var fixPass = 0; fixPass < 3; fixPass++) {
                 if (!fixK3Violations()) break;
-                appState.staffList.forEach(balanceMember);
             }
 
             // ---- Bước 5: San bằng — ca nào chỉ còn 0-1 người thì điều người từ ca đang dư sang (không đổi số công) ----
@@ -3114,23 +3116,6 @@
                 if (!donor) break;
                 setCellCode(donor, worstDay, worstShift, "");
             }
-
-            // ---- Bước 6: Gắn nhãn ngày nghỉ: 2 ngày Nghỉ bù (NB) ưu tiên ngày thường, còn lại là Nghỉ (N, gồm Chủ nhật) ----
-            appState.staffList.forEach(function(m) {
-                var rests = [], lockedNB = 0;
-                for (var d = 1; d <= totalDays; d++) {
-                    var rc = matrix[m.id][d];
-                    if (rc.locked) { if (rc.code === "NB") lockedNB++; continue; }
-                    if (rc.code === "N" || rc.code === "NB") rests.push(d);
-                }
-                var needNB = Math.max(0, quota.compDays - lockedNB);
-                rests.sort(function(x, y) {
-                    var sx = getDayMeta(year, month, x).isSunday ? 1 : 0;
-                    var sy = getDayMeta(year, month, y).isSunday ? 1 : 0;
-                    return (sx - sy) || (x - y);
-                });
-                rests.forEach(function(d, i) { matrix[m.id][d].code = (i < needNB) ? "NB" : "N"; });
-            });
 
             return matrix;
         }
@@ -3768,6 +3753,28 @@
 
             recordUndoSnapshot("sheet1");
             var mode = document.getElementById("rotationModeSelect").value;
+            applyDraftToRange(range, mode);
+            saveState(true);
+            renderSheet1();
+            var ruleTxt = (mode === "up") ? "Đi ca LÊN (1-2-3-N, mỗi ca 3 ngày)" : "Đi ca XUỐNG (1-3-2, mỗi ca 3 ngày)";
+            showZaloToast("Đã xếp nháp theo chu kỳ 3 ngày", "Áp dụng " + ruleTxt + ": xếp liên tục, mỗi ngày đủ 3 ca K1/K2/K3, không xếp HC hoặc Ca 1 ngay sau Ca 3. Ngày nghỉ do Trưởng phòng/Trợ lý sắp xếp. Nhấn 'Upload' để công khai.");
+        }
+
+        // Đếm số ô đã Upload (công khai) trong khoảng ngày
+        function countPublishedInRange(range) {
+            var n = 0;
+            for (var pr = 0; pr < range.length; pr++) {
+                var pmk = range[pr].monthKey;
+                for (var ps = 0; ps < appState.staffList.length; ps++) {
+                    var pc = appState.schedules[pmk] && appState.schedules[pmk][appState.staffList[ps].id] && appState.schedules[pmk][appState.staffList[ps].id][range[pr].day];
+                    if (pc && pc.published) n++;
+                }
+            }
+            return n;
+        }
+
+        // Xếp lịch cho khoảng ngày (giữ trạng thái Upload của từng ô)
+        function applyDraftToRange(range, mode) {
             var monthsMap = {};
             for (var i = 0; i < range.length; i++) {
                 monthsMap[range[i].monthKey] = true;
@@ -3787,7 +3794,8 @@
                     if (r.monthKey !== mk) continue;
                     for (var sIdx = 0; sIdx < appState.staffList.length; sIdx++) {
                         var st = appState.staffList[sIdx];
-                        var prevPub = (appState.schedules[mk][st.id] && appState.schedules[mk][st.id][r.day])
+                        if (!appState.schedules[mk][st.id]) appState.schedules[mk][st.id] = {};
+                        var prevPub = appState.schedules[mk][st.id][r.day]
                             ? !!appState.schedules[mk][st.id][r.day].published
                             : false;
                         var genCell = generated[st.id][r.day];
@@ -3801,12 +3809,98 @@
                     }
                 }
             }
-
             repairK3AroundRange(range);
+        }
+
+        // Hiện ca của từng kíp tại ngày chu kỳ đang chọn
+        function syncCycleAnchorUI() {
+            var dateEl = document.getElementById("cycleAnchorDate");
+            if (!dateEl) return;
+            var mode = document.getElementById("rotationModeSelect").value;
+            if (!dateEl.value) dateEl.value = document.getElementById("viewStartDate").value || "2026-12-01";
+            var p = parseDateStr(dateEl.value);
+            ["A", "B", "C"].forEach(function(g) {
+                var sel = document.getElementById("cycleShift" + g);
+                if (sel) sel.value = getCycleShift(mode, g, p.year, p.month, p.day);
+            });
+        }
+
+        // Chọn ngày + ca từng kíp: từ ngày đó tính lịch tiếp theo đúng chu kỳ 3 ngày đảo ca
+        function applyCycleFromDate() {
+            if (!isEffectiveAdmin()) return;
+            var dateStr = document.getElementById("cycleAnchorDate").value;
+            if (!dateStr) {
+                showZaloToast("Chưa chọn ngày", "Vui lòng chọn ngày bắt đầu chu kỳ.");
+                return;
+            }
+            var mode = document.getElementById("rotationModeSelect").value;
+            var shifts = {
+                A: document.getElementById("cycleShiftA").value,
+                B: document.getElementById("cycleShiftB").value,
+                C: document.getElementById("cycleShiftC").value
+            };
+            if (shifts.A === shifts.B || shifts.A === shifts.C || shifts.B === shifts.C) {
+                showZaloToast("Ca của 3 kíp bị trùng", "Ba kíp A, B, C phải ở 3 ca khác nhau tại ngày bắt đầu để mỗi ngày đủ cả 3 ca.");
+                return;
+            }
+            if (mode === "down" && (shifts.A === "N" || shifts.B === "N" || shifts.C === "N")) {
+                showZaloToast("Ca xuống không có ngày N", "Chế độ Đi ca XUỐNG xếp liên tục K1 → K3 → K2, vui lòng chọn K1, K2 hoặc K3.");
+                return;
+            }
+            var p = parseDateStr(dateStr);
+            var endStr = document.getElementById("viewEndDate").value;
+            if (!endStr || endStr < dateStr) endStr = toDateStr(p.year, p.month, daysInMonth(p.year, p.month));
+            var range = getDateRange(dateStr, endStr);
+            if (range.length === 0) return;
+
+            var publishedCount = countPublishedInRange(range);
+            if (publishedCount > 0 && !confirm("Từ " + pad2(p.day) + "/" + pad2(p.month) + " đến " + pad2(range[range.length - 1].day) + "/" + pad2(range[range.length - 1].month) + " có " + publishedCount + " ô lịch ĐÃ UPLOAD (công khai).\nXếp lại sẽ ghi đè các ô đó. Tiếp tục?")) {
+                return;
+            }
+
+            recordUndoSnapshot("sheet1");
+            setCycleAnchor(mode, dateStr, shifts);
+            applyDraftToRange(range, mode);
+
+            document.getElementById("viewEndDate").value = endStr;
+            var startEl = document.getElementById("viewStartDate");
+            if (!startEl.value || startEl.value > dateStr) startEl.value = dateStr;
+
             saveState(true);
             renderSheet1();
-            var ruleTxt = (mode === "up") ? "Đi ca LÊN (cách 12h)" : "Đi ca XUỐNG (cách 8h)";
-            showZaloToast("Đã xếp nháp cân bằng công & nghỉ", "Áp dụng " + ruleTxt + ": Mỗi thành viên đủ 24 công/tháng, mỗi ngày đủ cả 3 ca K1/K2/K3 và không xếp HC hoặc Ca 1 ngay sau Ca 3. Nhấn 'Upload' để công khai.");
+            showZaloToast("Đã xếp theo chu kỳ từ " + pad2(p.day) + "/" + pad2(p.month), "Kíp A: " + shifts.A + ", Kíp B: " + shifts.B + ", Kíp C: " + shifts.C + ". Các ngày sau tự đảo ca mỗi 3 ngày; các ngày trước giữ nguyên.");
+        }
+
+        // Nút Làm mới (Sheet 1): làm trống lịch trong khoảng ngày đang chọn trên thanh banner
+        function clearScheduleRange() {
+            if (!isEffectiveAdmin()) {
+                showZaloToast("Không đủ quyền hạn", "Chỉ Trưởng phòng hoặc Quyền Trợ lý mới được sử dụng tính năng Làm mới.");
+                return;
+            }
+            var startStr = document.getElementById("viewStartDate").value;
+            var endStr = document.getElementById("viewEndDate").value;
+            var range = getDateRange(startStr, endStr);
+            if (range.length === 0) return;
+
+            var first = range[0], last = range[range.length - 1];
+            var publishedCount = countPublishedInRange(range);
+            var msg = "Làm trống lịch từ " + pad2(first.day) + "/" + pad2(first.month) + " đến " + pad2(last.day) + "/" + pad2(last.month) + " (" + range.length + " ngày)?\nCác ngày ngoài khoảng này không bị ảnh hưởng. Đơn nghỉ/đổi ca đã duyệt vẫn được giữ.";
+            if (publishedCount > 0) msg += "\nCó " + publishedCount + " ô lịch ĐÃ UPLOAD (công khai) sẽ bị xóa.";
+            if (!confirm(msg)) return;
+
+            recordUndoSnapshot("sheet1");
+            for (var i = 0; i < range.length; i++) {
+                var r = range[i];
+                var mat = appState.schedules[r.monthKey];
+                if (!mat) continue;
+                for (var s = 0; s < appState.staffList.length; s++) {
+                    var row = mat[appState.staffList[s].id];
+                    if (row) delete row[r.day];
+                }
+            }
+            saveState(true);
+            renderSheet1();
+            showZaloToast("Đã làm trống lịch", "Đã xóa lịch từ " + pad2(first.day) + "/" + pad2(first.month) + " đến " + pad2(last.day) + "/" + pad2(last.month) + ". Dùng Undo nếu muốn khôi phục.");
         }
 
         function applyManualGroupSchedule() {
@@ -4153,6 +4247,16 @@
             document.getElementById("scheduleHead").innerHTML = theadHtml;
 
             // 2. Vẽ TBODY
+            var tblEl = document.getElementById("scheduleTable");
+            if (tblEl) tblEl.style.setProperty("--day-count", String(range.length));
+            var colsEl = document.getElementById("scheduleCols");
+            if (colsEl) {
+                var colsHtml = '<col class="col-name">';
+                for (var ci = 0; ci < range.length; ci++) colsHtml += '<col class="col-day">';
+                colsEl.innerHTML = colsHtml;
+            }
+            if (!document.getElementById("cycleAnchorDate").value) syncCycleAnchorUI();
+
             var visibleStaff = getFilteredStaffList();
             var tbodyHtml = "";
             var prevGroup = null;
@@ -4186,11 +4290,20 @@
 
                 for (var cIdx = 0; cIdx < range.length; cIdx++) {
                     var dr = range[cIdx];
-                    var cell = (appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][st.id] && appState.schedules[dr.monthKey][st.id][dr.day])
-                        ? appState.schedules[dr.monthKey][st.id][dr.day]
-                        : { code: "N", subNote: "", published: false };
+                    var cellRaw = (appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][st.id] && appState.schedules[dr.monthKey][st.id][dr.day]) || null;
+                    var cell = cellRaw || { code: "", subNote: "", published: false };
                     var cellPub = !!cell.published;
                     var tdSunCls = dr.meta.isSunday ? "sun-col" : "";
+
+                    if (!cellRaw) {
+                        // ô chưa xếp lịch (sau khi Làm mới)
+                        if (!canEdit) {
+                            tbodyHtml += '<td class="' + tdSunCls + '"><span class="cell-empty" title="Chưa có lịch">-</span></td>';
+                        } else {
+                            tbodyHtml += '<td class="' + tdSunCls + '"><button type="button" class="cell-btn sh-NONE" title="Chưa xếp lịch" onclick="openShiftPopover(event, ' + st.id + ', \'' + dr.dateStr + '\')"><span>·</span></button></td>';
+                        }
+                        continue;
+                    }
 
                     if (!cellPub && !canEdit) {
                         tbodyHtml += '<td class="' + tdSunCls + '"><span class="cell-empty" title="Chưa Upload lịch">-</span></td>';
@@ -4891,6 +5004,60 @@
         }
 
         // 10. LOGIC SHEET 3: THỐNG KÊ THÁNG
+        // ---- Phép năm: Trưởng phòng đặt số ngày phép cả năm; không dùng hết thì mất, chỉ dồn tối đa 5 ngày sang năm sau ----
+        var MAX_LEAVE_CARRY = 5;
+
+        function countPublishedLeaveInYear(staffId, year, uptoMonth) {
+            var n = 0;
+            for (var m = 1; m <= uptoMonth; m++) {
+                var mat = appState.schedules[toMonthKey(year, m)];
+                if (!mat || !mat[staffId]) continue;
+                var dim = daysInMonth(year, m);
+                for (var d = 1; d <= dim; d++) {
+                    var c = mat[staffId][d];
+                    if (c && c.published && c.code === "P") n++;
+                }
+            }
+            return n;
+        }
+
+        function getYearEntitlement(st, year) {
+            var y = appState.leaveYear && appState.leaveYear[year];
+            var v = y ? y[st.id] : undefined;
+            return (typeof v === "number" && v >= 0) ? v : (Number(st.annualLeave) || 12);
+        }
+
+        function getLeaveCarryIn(st, year) {
+            if (year <= 2026) return 0;
+            var prev = year - 1;
+            var total = getYearEntitlement(st, prev) + getLeaveCarryIn(st, prev);
+            var used = countPublishedLeaveInYear(st.id, prev, 12);
+            return Math.min(MAX_LEAVE_CARRY, Math.max(0, total - used));
+        }
+
+        function getAnnualLeaveInfo(st, year, month) {
+            var ent = getYearEntitlement(st, year);
+            var carry = getLeaveCarryIn(st, year);
+            var used = countPublishedLeaveInYear(st.id, year, month);
+            return { entitlement: ent, carryIn: carry, used: used, remain: ent + carry - used };
+        }
+
+        function updateYearLeaveEntitlement(year, staffId, rawVal) {
+            if (!isEffectiveAdmin()) return;
+            recordUndoSnapshot("sheet3");
+            var n = parseInt(rawVal, 10);
+            n = isNaN(n) ? 0 : Math.max(0, Math.min(366, n));
+            if (!appState.leaveYear) appState.leaveYear = {};
+            if (!appState.leaveYear[year]) appState.leaveYear[year] = {};
+            appState.leaveYear[year][staffId] = n;
+            var stY = getStaffById(staffId);
+            var tY = "Đặt phép năm " + year;
+            var bY = currentUser.name + " đã đặt số ngày phép năm " + year + " của " + (stY ? stY.name : "nhân sự") + " là " + n + " ngày.";
+            pushNotification(tY, bY);
+            saveState(true, tY, bY);
+            renderSheet3();
+        }
+
         function updateStatOverrideField(monthKey, staffId, fieldName, rawVal) {
             if (!isEffectiveAdmin()) return;
             recordUndoSnapshot("sheet3");
@@ -4962,16 +5129,8 @@
                 var autoOffRemain = Math.max(0, quota.sundays - nCnt);
                 var autoCompRemain = Math.max(0, quota.compDays - nbCnt);
 
-                var usedLeaveYTD = 0;
-                for (var m = 1; m <= month; m++) {
-                    var mKey = toMonthKey(year, m);
-                    var mDays = daysInMonth(year, m);
-                    for (var dayI = 1; dayI <= mDays; dayI++) {
-                        var mc = appState.schedules[mKey] && appState.schedules[mKey][st.id] && appState.schedules[mKey][st.id][dayI];
-                        if (mc && mc.published && mc.code === "P") usedLeaveYTD++;
-                    }
-                }
-                var autoAnnualRemain = Math.max(0, st.annualLeave - usedLeaveYTD);
+                var leaveInfo = getAnnualLeaveInfo(st, year, month);
+                var autoAnnualRemain = leaveInfo.remain;
 
                 var ov = overrides[st.id] || {};
                 var workVal = (ov.workDays !== undefined) ? ov.workDays : autoWork;
@@ -4985,11 +5144,22 @@
                 var meBadgeHtml = isMe ? '<span class="me-badge">Tôi</span>' : "";
                 var rowHighlight = isMe ? ' style="background:#eff6ff;"' : "";
 
+                // Chỉ cảnh báo khi nghỉ (N + NB) vượt mức CN + bù của tháng
+                var offExcess = Math.max(0, (Number(nVal) || 0) + (Number(nbVal) || 0) - quota.offQuota);
+                var warnHtml = offExcess > 0
+                    ? ' <span title="Nghỉ vượt ' + offExcess + ' ngày so với mức ' + quota.offQuota + ' ngày (' + quota.sundays + ' CN + ' + quota.compDays + ' bù). Trưởng phòng xem xét gán Phép (P) nếu cần." style="background:#fee2e2; color:#b91c1c; border-radius:6px; padding:0 5px; font-size:10px; font-weight:800;">⚠️ +' + offExcess + '</span>'
+                    : "";
+                var carryTxt = leaveInfo.carryIn > 0 ? '<div style="font-size:9.5px; color:#15803d; font-weight:700;">+' + leaveInfo.carryIn + ' dồn</div>' : "";
+                var yearTd = canEdit
+                    ? '<td style="background:#f0fdf4;"><input type="number" min="0" max="366" class="stat-edit-input" style="background:#ffffff; border-color:#4ade80; color:#14532d;" value="' + leaveInfo.entitlement + '" onchange="updateYearLeaveEntitlement(' + year + ',' + st.id + ', this.value)" title="Số ngày phép năm ' + year + ' (Trưởng phòng đặt)">' + carryTxt + '</td>'
+                    : '<td style="font-weight:800; color:#14532d; background:#f0fdf4;">' + leaveInfo.entitlement + carryTxt + '</td>';
+                var remainColor = (annualRemainVal < 0) ? "#b91c1c" : "#14532d";
+
                 tbodyHtml += '<tr' + rowHighlight + '>';
                 tbodyHtml +=
                     '<td class="col-sticky-name">' +
                         '<div class="staff-fullname">' +
-                            '<span class="stt-pill">' + realIdx + '</span>' + esc(st.name) + meBadgeHtml +
+                            '<span class="stt-pill">' + realIdx + '</span>' + esc(st.name) + meBadgeHtml + warnHtml +
                         '</div>' +
                     '</td>';
 
@@ -5001,6 +5171,7 @@
                         '<td style="background:#fffaf5;"><input type="number" min="0" max="31" class="stat-edit-input" style="background:#ffffff; border-color:#fdba74; color:#9a3412;" value="' + leaveVal + '" onchange="updateStatOverrideField(\'' + mk + '\',' + st.id + ',\'leaveDays\',this.value)"></td>' +
                         '<td style="background:#f0fdf4; border-left:2px solid #86efac;"><input type="number" min="0" max="31" class="stat-edit-input" style="background:#ffffff; border-color:#4ade80; color:#14532d;" value="' + offRemainVal + '" onchange="updateStatOverrideField(\'' + mk + '\',' + st.id + ',\'offRemain\',this.value)"></td>' +
                         '<td style="background:#f0fdf4;"><input type="number" min="0" max="31" class="stat-edit-input" style="background:#ffffff; border-color:#4ade80; color:#14532d;" value="' + compRemainVal + '" onchange="updateStatOverrideField(\'' + mk + '\',' + st.id + ',\'compRemain\',this.value)"></td>' +
+                        yearTd +
                         '<td style="background:#f0fdf4;"><input type="number" min="0" max="31" class="stat-edit-input" style="background:#ffffff; border-color:#4ade80; color:#14532d;" value="' + annualRemainVal + '" onchange="updateStatOverrideField(\'' + mk + '\',' + st.id + ',\'annualRemain\',this.value)"></td>';
                 } else {
                     tbodyHtml +=
@@ -5010,7 +5181,8 @@
                         '<td style="background:#fffaf5; color:#be123c; font-weight:700;">' + leaveVal + '</td>' +
                         '<td style="font-weight:800; color:#14532d; background:#f0fdf4; border-left:2px solid #86efac;">' + offRemainVal + '</td>' +
                         '<td style="font-weight:800; color:#14532d; background:#f0fdf4;">' + compRemainVal + '</td>' +
-                        '<td style="font-weight:800; color:#14532d; background:#f0fdf4;">' + annualRemainVal + '</td>';
+                        yearTd +
+                        '<td style="font-weight:800; color:' + remainColor + '; background:#f0fdf4;">' + annualRemainVal + '</td>';
                 }
                 tbodyHtml += '</tr>';
             }
@@ -5096,8 +5268,8 @@
             var overrides = appState.statsOverrides[mk] || {};
             var visibleStaff = getFilteredStaffList();
 
-            var tbl = '<table><thead><tr><th colspan="9" style="font-size:13pt; background:#1e3a8a; color:#ffffff;">THỐNG KÊ THÁNG ' + month + '/' + year + ' — P. CHIẾT – ĐÓNG GÓI</th></tr>';
-            tbl += '<tr><th>TT</th><th>Họ và Tên</th><th style="background:#dbeafe;">Ngày đi làm (công)</th><th style="background:#fff7ed;">Ngày nghỉ (N)</th><th style="background:#fff7ed;">Nghỉ bù (NB)</th><th style="background:#fff7ed;">Ngày phép (P)</th><th style="background:#dcfce7;">Nghỉ còn lại</th><th style="background:#dcfce7;">Bù còn lại</th><th style="background:#dcfce7;">Phép còn lại</th></tr></thead><tbody>';
+            var tbl = '<table><thead><tr><th colspan="10" style="font-size:13pt; background:#1e3a8a; color:#ffffff;">THỐNG KÊ THÁNG ' + month + '/' + year + ' — P. CHIẾT – ĐÓNG GÓI</th></tr>';
+            tbl += '<tr><th>TT</th><th>Họ và Tên</th><th style="background:#dbeafe;">Ngày đi làm (công)</th><th style="background:#fff7ed;">Ngày nghỉ (N)</th><th style="background:#fff7ed;">Nghỉ bù (NB)</th><th style="background:#fff7ed;">Ngày phép (P)</th><th style="background:#dcfce7;">Nghỉ còn lại</th><th style="background:#dcfce7;">Bù còn lại</th><th style="background:#dcfce7;">Phép năm (gồm dồn)</th><th style="background:#dcfce7;">Phép còn lại</th></tr></thead><tbody>';
 
             for (var i = 0; i < visibleStaff.length; i++) {
                 var st = visibleStaff[i];
@@ -5120,9 +5292,10 @@
                 var leaveVal = (ov.leaveDays !== undefined) ? ov.leaveDays : leaveCnt;
                 var offRemainVal = (ov.offRemain !== undefined) ? ov.offRemain : Math.max(0, quota.sundays - nCnt);
                 var compRemainVal = (ov.compRemain !== undefined) ? ov.compRemain : Math.max(0, quota.compDays - nbCnt);
-                var annualRemainVal = (ov.annualRemain !== undefined) ? ov.annualRemain : Math.max(0, st.annualLeave - leaveCnt);
+                var leaveInfoX = getAnnualLeaveInfo(st, year, month);
+                var annualRemainVal = (ov.annualRemain !== undefined) ? ov.annualRemain : leaveInfoX.remain;
 
-                tbl += '<tr><td>' + (i + 1) + '</td><td class="left"><b>' + esc(st.name) + '</b></td><td class="k1">' + workVal + '</td><td style="background:#fffaf5;">' + nVal + '</td><td style="background:#fffaf5;">' + nbVal + '</td><td class="p">' + leaveVal + '</td><td class="hc">' + offRemainVal + '</td><td class="hc">' + compRemainVal + '</td><td class="hc">' + annualRemainVal + '</td></tr>';
+                tbl += '<tr><td>' + (i + 1) + '</td><td class="left"><b>' + esc(st.name) + '</b></td><td class="k1">' + workVal + '</td><td style="background:#fffaf5;">' + nVal + '</td><td style="background:#fffaf5;">' + nbVal + '</td><td class="p">' + leaveVal + '</td><td class="hc">' + offRemainVal + '</td><td class="hc">' + compRemainVal + '</td><td class="hc">' + (leaveInfoX.entitlement + leaveInfoX.carryIn) + '</td><td class="hc">' + annualRemainVal + '</td></tr>';
             }
             tbl += '</tbody></table>';
 
