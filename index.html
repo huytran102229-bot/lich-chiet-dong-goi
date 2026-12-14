@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.4)</title>
+<title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.5)</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--primary:#2563eb;--primary-hover:#1d4ed8;--success:#059669;--danger:#dc2626;--radius:14px;--shadow-sm:0 1px 3px rgba(15,23,42,.08);--shadow-lg:0 10px 28px rgba(15,23,42,.22)}
 tr.grp-MGMT td.col-sticky-name{background-color:#fff;box-shadow:inset 5px 0 0 #475569,3px 0 8px -2px rgba(15,23,42,.12)}
@@ -112,6 +112,9 @@ button:active{transform:scale(.98)}
 .sh-N{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
 .sh-NB{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}
 .sh-P{background:#ffe4e6;color:#be123c;border-color:#fda4af}
+.sh-CT{background:#fdba74;color:#7c2d12;border-color:#f97316}
+.sh-HC2{background:linear-gradient(135deg,#ccfbf1 50%,#fff 50%);color:#115e59;border-color:#5eead4}
+.cell-btn.is-duty{background:#fdba74;color:#7c2d12;border-color:#f97316}
 .sh-NONE{background:#fff;color:#94a3b8;border:1px dashed #cbd5e1}
 .table-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
 .table-scroll{width:100%;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -171,6 +174,14 @@ table.sched-table tfoot td{background:#f8fafc;font-weight:800;border-top:1px sol
 .msg-del{background:none;color:#b91c1c;font-size:10.5px;font-weight:700;padding:0}
 .msg-body{font-size:13px;color:#0f172a;white-space:pre-wrap;word-break:break-word;margin-top:2px}
 .mention{background:#fde68a;color:#78350f;font-weight:800;border-radius:4px;padding:0 3px}
+.chat-pinned{min-width:0;max-width:100%;overflow:hidden;margin-bottom:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:4px}
+.pin-item{min-width:0;max-width:100%;display:flex;gap:6px;align-items:center;font-size:12px;cursor:pointer}
+.pin-item .pin-text{flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#78350f}
+.pin-item .pin-x{background:none;color:#b45309;font-weight:800;font-size:12px;padding:0 4px}
+.msg-pin{background:none;color:#b45309;font-size:10.5px;font-weight:700;padding:0}
+.msg.pinned{border-color:#f59e0b;box-shadow:0 0 0 1px #fcd34d}
+.msg.flash{animation:msgFlash 1.4s ease-out}
+@keyframes msgFlash{from{background:#fde68a}to{background:#fff}}
 .chat-compose{display:flex;gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}
 .chat-compose textarea{flex:1;min-width:200px;resize:vertical}
 table.stats-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
@@ -206,6 +217,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
   .top-actions{width:100%;justify-content:space-between;flex-wrap:nowrap}
   .user-name{max-width:110px}
   .top-btn{padding:5px 8px;font-size:11px}
+  #btnEnablePush .long{display:none}
   .tabbar-inner{flex-wrap:wrap;padding:6px 8px}
   .tabs{width:100%}
   .sheet-tab{flex:1;justify-content:center;padding:7px 4px;font-size:12px}
@@ -234,7 +246,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
             <div>
                 <div class="brand-name">Lịch Làm Việc P. Chiết – Đóng Gói</div>
                 <div class="brand-sub">
-                    <span class="ver" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản mới">V2.4</span>
+                    <span class="ver" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản mới">V2.5</span>
                     <button type="button" id="cloudSyncPill" class="sync-pill" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ">☁️ Đồng bộ</button>
                 </div>
             </div>
@@ -247,7 +259,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
             </div>
             <button type="button" class="top-btn" onclick="openSwitchUserModal()" title="Đổi tài khoản">⇄ Đổi</button>
             <button type="button" id="btnInstallApp" class="top-btn accent hidden" onclick="installApp()" title="Cài ứng dụng">📲 Cài app</button>
-            <button type="button" id="btnEnablePush" class="top-btn ok" onclick="enablePushNotifications()" title="Bật thông báo trên thiết bị">🔔 Bật thông báo</button>
+            <button type="button" id="btnEnablePush" class="top-btn ok" onclick="enablePushNotifications()" title="Bật thông báo trên thiết bị">🔔 Bật<span class="long"> thông báo</span></button>
             <button type="button" class="bell-btn" onclick="toggleNotifDrawer()" title="Thông báo">
                 🔔<span id="notifBadgeCount" class="notif-badge">0</span>
             </button>
@@ -337,15 +349,16 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
                         <option value="K2">Ca 2</option>
                         <option value="K3">Ca 3</option>
                         <option value="HC">HC</option>
+                        <option value="HC/2">HC/2 (nửa ngày)</option>
+                        <option value="CT">Công tác (CT)</option>
                         <option value="N">Nghỉ (N)</option>
                         <option value="NB">Nghỉ bù</option>
                         <option value="P">Phép (P)</option>
                     </select>
-                    <button type="button" class="btn btn-warning sm" onclick="applyManualGroupSchedule()" title="Áp dụng cho khoảng ngày trên thanh">✓ Áp dụng</button>
-                </div>
-                <div class="manual-row">
+                    <label class="chk" title="Đánh dấu Trực (/T) cho ca đã chọn"><input type="checkbox" id="manualDuty"> Trực /T</label>
                     <span class="lbl">Từ ngày</span>
                     <input type="date" id="cycleFromDate" class="input-control sm">
+                    <button type="button" class="btn btn-warning sm" onclick="applyManualGroupSchedule()" title="Áp dụng cho đúng ngày đã chọn ở ô Từ ngày">✓ Áp dụng</button>
                     <button type="button" class="btn btn-dark sm" onclick="applyCycleFromDate()" title="Lịch từ ngày đã chọn trở về sau được tính tiếp theo chu kỳ 3 ngày">↪ Xếp từ ngày này</button>
                 </div>
             </div>
@@ -438,6 +451,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
                 <div id="chatFeedList" class="chat-feed"></div>
             </div>
             <div id="pane-chat" class="hidden">
+                <div id="chatPinned" class="chat-pinned hidden"></div>
                 <div id="chatList" class="chat-list"></div>
                 <div class="chat-compose">
                     <select id="chatTagSel" class="input-control sm" onchange="insertTag()" title="Tag một người vào tin nhắn"><option value="">＠ Tag</option></select>
@@ -687,7 +701,10 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
         <button type="button" class="cell-btn sh-N" style="width:100%;height:32px;" onclick="applyCellShift('N')">N</button>
         <button type="button" class="cell-btn sh-NB" style="width:100%;height:32px;" onclick="applyCellShift('NB')">NB</button>
         <button type="button" class="cell-btn sh-P" style="width:100%;height:32px;" onclick="applyCellShift('P')">P</button>
+        <button type="button" class="cell-btn sh-CT" style="width:100%;height:32px;" onclick="applyCellShift('CT')">CT</button>
+        <button type="button" class="cell-btn sh-HC2" style="width:100%;height:32px;" onclick="applyCellShift('HC/2')">HC/2</button>
         <button type="button" class="btn-chip" style="height:32px;padding:0;" onclick="toggleSubNote('Thay TC')">Thay TC</button>
+        <label class="chk" style="grid-column:1/-1;justify-content:center;"><input type="checkbox" id="popoverDuty"> Trực (/T) — tích rồi bấm ca</label>
     </div>
 </div>
 
@@ -716,7 +733,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
 <script>
 "use strict";
 
-var APP_VERSION = "2.4";
+var APP_VERSION = "2.5";
 
 function $(id) { return document.getElementById(id); }
 
@@ -1119,7 +1136,7 @@ function startFirebaseRealtimeSync(immediatePull) {
     if (firebaseSyncTimer) { clearInterval(firebaseSyncTimer); firebaseSyncTimer = null; }
     if (!getFirebaseRoomEndpoint()) return;
     if (immediatePull) pullStateFromFirebase(true);
-    firebaseSyncTimer = setInterval(function() { if (!document.hidden) pullStateFromFirebase(false); }, 3000);
+    firebaseSyncTimer = setInterval(function() { if (!document.hidden) pullStateFromFirebase(false); maybeSeedRealSchedule(); }, 3000);
 }
 document.addEventListener("visibilitychange", function() { if (!document.hidden) pullStateFromFirebase(false); });
 window.addEventListener("focus", function() { pullStateFromFirebase(false); });
@@ -1199,7 +1216,9 @@ function updatePushButtonVisibility() {
     var btn = $("btnEnablePush");
     if (!btn) return;
     var granted = ("Notification" in window) && Notification.permission === "granted";
-    btn.classList.toggle("hidden", granted);
+    btn.classList.remove("hidden");
+    btn.innerHTML = granted ? '✅ Đã bật<span class="long"> thông báo</span>' : '🔔 Bật<span class="long"> thông báo</span>';
+    btn.title = granted ? "Thông báo đã bật trên thiết bị này. Bấm để đăng ký lại." : "Bật thông báo trên thiết bị";
 }
 async function enablePushNotifications() {
     if (!("Notification" in window)) { showZaloToast("Không hỗ trợ thông báo", "Trình duyệt này không hỗ trợ thông báo."); return; }
@@ -1274,7 +1293,7 @@ var staffFilterState = { mode: "ALL", selectedIds: [] };
 var appState = {
     staffList: [], schedules: {}, statsOverrides: {}, requests: [],
     notifications: [], notifRead: {}, notifDeleted: {}, chat: [],
-    cycleAnchors: {}, leaveYear: {}, pins: {}
+    cycleAnchors: {}, leaveYear: {}, pins: {}, seeds: {}
 };
 
 var syncChannel = null;
@@ -1329,6 +1348,8 @@ function getDateRange(startStr, endStr, maxDays) {
     return arr;
 }
 function isWorkShiftCode(c) { return c === "K1" || c === "K2" || c === "K3" || c === "HC"; }
+function isWorkedCode(c) { return isWorkShiftCode(c) || c === "CT" || c === "HC/2"; }
+function cellLabel(code, duty) { return code + (duty ? "/T" : ""); }
 function isForbiddenAfterK3(c) { return c === "HC" || c === "K1"; }
 function shiftFullLabel(c) { return c === "HC" ? "Hành chính (HC)" : "Ca 1 (K1)"; }
 function sanitizeSubNote(note) {
@@ -1405,7 +1426,7 @@ function undoAction() {
     var snap = undoStack.pop();
     appState = Object.assign(snap, {
         chat: cur.chat, notifications: cur.notifications,
-        notifRead: cur.notifRead, notifDeleted: cur.notifDeleted, pins: cur.pins
+        notifRead: cur.notifRead, notifDeleted: cur.notifDeleted, pins: cur.pins, seeds: cur.seeds
     });
     saveState(true);
     updateUndoButtons();
@@ -1420,7 +1441,7 @@ function pruneExpiredHistory() {
     appState.requests = appState.requests.filter(function(r) { return (cur - (r.year * 12 + r.month)) < 3; });
     var cutoff = Date.now() - 61 * 24 * 3600 * 1000;
     var chatBefore = appState.chat.length;
-    appState.chat = (appState.chat || []).filter(function(m) { return (m.t || 0) >= cutoff; });
+    appState.chat = (appState.chat || []).filter(function(m) { return (m.t || 0) >= cutoff || m.pinned; });
     pruneNotifSets();
     if (appState.requests.length !== before || appState.chat.length !== chatBefore) saveState(false);
 }
@@ -1584,6 +1605,7 @@ function finishSwitchUser(found) {
     cancelEditRequest();
     refreshAllUI();
     showZaloToast("Đã chuyển tài khoản", "Bạn đang đăng nhập là " + found.name + ".");
+    maybeSeedRealSchedule();
 }
 function updateUserHeaderUI() {
     if (!currentUser) return;
@@ -2096,10 +2118,12 @@ function applyCycleFromDate() {
 
 function applyManualGroupSchedule() {
     if (!isEffectiveAdmin()) return;
-    var fromStr = $("viewStartDate").value;
-    var toStr = $("viewEndDate").value || fromStr;
+    var fromStr = $("cycleFromDate").value;
+    if (!fromStr) { showZaloToast("Chưa chọn ngày", "Vui lòng chọn ngày ở ô Từ ngày."); return; }
+    var toStr = fromStr;
     var group = $("manualTargetGroup").value;
     var shiftCode = $("manualShiftCode").value;
+    var manualDuty = !!($("manualDuty") && $("manualDuty").checked);
     var range = getDateRange(fromStr, toStr);
     if (!range.length) { showZaloToast("Ngày không hợp lệ", "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc."); return; }
     var targets = (group === "ALL") ? appState.staffList : appState.staffList.filter(function(s) { return s.group === group; });
@@ -2137,14 +2161,14 @@ function applyManualGroupSchedule() {
             var prev = appState.schedules[item.monthKey][member.id] && appState.schedules[item.monthKey][member.id][item.day];
             if (!appState.schedules[item.monthKey][member.id]) appState.schedules[item.monthKey][member.id] = {};
             appState.schedules[item.monthKey][member.id][item.day] = {
-                code: shiftCode, baseCode: shiftCode, subNote: "", published: prev ? !!prev.published : false
+                code: shiftCode, baseCode: shiftCode, subNote: "", published: prev ? !!prev.published : false, duty: manualDuty
             };
         });
     });
     saveState(true);
     renderSheet1();
     var labels = { A: "Kíp A", B: "Kíp B", C: "Kíp C", SUB: "Dự phòng", MGMT: "Quản lý", ALL: "Toàn bộ" };
-    showZaloToast("Đã áp dụng", "[" + shiftCode + "] cho " + labels[group] + " (" + targets.length + " người).");
+    showZaloToast("Đã áp dụng", "[" + cellLabel(shiftCode, manualDuty) + "] ngày " + pad2(range[0].day) + "/" + pad2(range[0].month) + " cho " + labels[group] + " (" + targets.length + " người).");
 }
 
 function openUploadModal() {
@@ -2344,12 +2368,15 @@ function openShiftPopover(ev, staffId, dateStr) {
     var parsed = parseDateStr(dateStr);
     popoverTarget = { staffId: staffId, dateStr: dateStr, year: parsed.year, month: parsed.month, day: parsed.day };
     $("popoverTitle").innerText = st.name + " • " + pad2(parsed.day) + "/" + pad2(parsed.month);
+    var _mk = toMonthKey(parsed.year, parsed.month);
+    var _cell = appState.schedules[_mk] && appState.schedules[_mk][staffId] && appState.schedules[_mk][staffId][parsed.day];
+    $("popoverDuty").checked = !!(_cell && _cell.duty);
     var pop = $("shiftPopover");
     pop.classList.remove("hidden");
     var rect = ev.currentTarget.getBoundingClientRect();
     var left = rect.left, top = rect.bottom + 6;
     if (left + 265 > window.innerWidth) left = window.innerWidth - 270;
-    if (top + 180 > window.innerHeight) top = rect.top - 180;
+    if (top + 240 > window.innerHeight) top = rect.top - 240;
     pop.style.left = Math.max(8, left) + "px";
     pop.style.top = Math.max(8, top) + "px";
 }
@@ -2360,6 +2387,7 @@ function closeShiftPopover() {
 function applyCellShift(newCode) {
     if (!popoverTarget || !isEffectiveAdmin()) return;
     recordUndoSnapshot();
+    var duty = !!($("popoverDuty") && $("popoverDuty").checked);
     var staffId = popoverTarget.staffId, y = popoverTarget.year, m = popoverTarget.month, d = popoverTarget.day;
     var mk = toMonthKey(y, m);
     ensureMonthExists(y, m);
@@ -2380,11 +2408,11 @@ function applyCellShift(newCode) {
     if (!appState.schedules[mk][staffId]) appState.schedules[mk][staffId] = {};
     var oldCell = appState.schedules[mk][staffId][d] || { code: "N", published: false };
     var subNote = (newCode === "K1" || newCode === "K2" || newCode === "K3") && st.subType === "TC" ? "Thay TC" : "";
-    appState.schedules[mk][staffId][d] = { code: newCode, baseCode: oldCell.baseCode || newCode, subNote: subNote, published: oldCell.published };
+    appState.schedules[mk][staffId][d] = { code: newCode, baseCode: oldCell.baseCode || newCode, subNote: subNote, published: oldCell.published, duty: duty };
     closeShiftPopover();
-    if (oldCell.code !== newCode && oldCell.published) {
+    if ((oldCell.code !== newCode || !!oldCell.duty !== duty) && oldCell.published) {
         var title = "Điều chỉnh lịch ngày " + pad2(d) + "/" + pad2(m);
-        var body = currentUser.name + " đổi ca của " + st.name + " ngày " + pad2(d) + "/" + pad2(m) + " từ [" + oldCell.code + "] sang [" + newCode + "].";
+        var body = currentUser.name + " đổi ca của " + st.name + " ngày " + pad2(d) + "/" + pad2(m) + " từ [" + cellLabel(oldCell.code, oldCell.duty) + "] sang [" + cellLabel(newCode, duty) + "].";
         pushNotification(title, body);
         saveState(true, title, body);
     } else {
@@ -2482,8 +2510,9 @@ function renderSheet1() {
             var rule = checkK3ToHCViolation(st.id, dr.year, dr.month, dr.day, code);
             var violCls = (canEdit && rule.violated) ? " cell-violation" : "";
             var violTitle = (canEdit && rule.violated) ? ' title="⚠️ ' + esc(rule.message) + '"' : "";
-            tbodyHtml += '<td class="' + sunCls + '"><button type="button" class="cell-btn sh-' + code + draftCls + violCls + '"' + violTitle +
-                ' onclick="openShiftPopover(event, ' + st.id + ', \'' + dr.dateStr + '\')"><span>' + code + '</span>' +
+            var dutyCls = cellRaw.duty ? " is-duty" : "";
+            tbodyHtml += '<td class="' + sunCls + '"><button type="button" class="cell-btn sh-' + String(code).replace("/", "") + dutyCls + draftCls + violCls + '"' + violTitle +
+                ' onclick="openShiftPopover(event, ' + st.id + ', \'' + dr.dateStr + '\')"><span>' + cellLabel(code, cellRaw.duty) + '</span>' +
                 (note ? '<span class="cell-subnote">' + esc(note) + '</span>' : "") + '</button></td>';
         });
         tbodyHtml += '</tr>';
@@ -2497,7 +2526,7 @@ function renderSheet1() {
         if (!pub && !canEdit) { tfoot += '<td style="border-top:2px solid #64748b;color:#94a3b8;">-</td>'; return; }
         var n = appState.staffList.filter(function(s) {
             var c = appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][s.id] && appState.schedules[dr.monthKey][s.id][dr.day];
-            return c && isWorkShiftCode(c.code);
+            return c && isWorkedCode(c.code);
         }).length;
         tfoot += '<td style="border-top:2px solid #64748b;background:#eff6ff;color:#1e3a8a;font-weight:800;">' + n + '</td>';
     });
@@ -2507,7 +2536,7 @@ function renderSheet1() {
         if (!pub && !canEdit) { tfoot += '<td style="color:#94a3b8;">-</td>'; return; }
         var n = appState.staffList.filter(function(s) {
             var c = appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][s.id] && appState.schedules[dr.monthKey][s.id][dr.day];
-            return c && !isWorkShiftCode(c.code);
+            return c && !isWorkedCode(c.code);
         }).length;
         tfoot += '<td style="background:#fff7ed;color:#9a3412;font-weight:800;">' + n + '</td>';
     });
@@ -2743,6 +2772,38 @@ function insertTag() {
     inp.focus();
     sel.value = "";
 }
+function toggleChatPin(id) {
+    if (!currentUser) return;
+    var list = chatList();
+    var m = list.find(function(x) { return x.id === id; });
+    if (!m) return;
+    if (m.pinned) {
+        m.pinned = false; m.pinnedBy = ""; m.pinnedAt = 0;
+    } else {
+        var n = list.filter(function(x) { return x.pinned; }).length;
+        if (n >= 3) { showZaloToast("Đã ghim tối đa 3 tin", "Hãy bỏ ghim một tin trước khi ghim tin mới."); return; }
+        m.pinned = true; m.pinnedBy = currentUser.name; m.pinnedAt = Date.now();
+    }
+    saveState(true);
+    renderChat(false);
+}
+function jumpToChatMsg(id) {
+    var el = $("msg_" + id);
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+}
+function renderChatPinned() {
+    var box = $("chatPinned");
+    if (!box) return;
+    var pins = chatList().filter(function(m) { return m.pinned; }).sort(function(a, b) { return (a.pinnedAt || 0) - (b.pinnedAt || 0); });
+    if (!pins.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+    box.classList.remove("hidden");
+    box.innerHTML = pins.map(function(m) {
+        return '<div class="pin-item" onclick="jumpToChatMsg(\'' + m.id + '\')" title="Bấm để tới tin nhắn gốc">📌 <b>' + esc(m.senderName) + ':</b> <span class="pin-text">' + esc(String(m.text).replace(/\s+/g, " ")) + '</span>' +
+            '<button type="button" class="pin-x" onclick="event.stopPropagation();toggleChatPin(\'' + m.id + '\')" title="Bỏ ghim">✕</button></div>';
+    }).join("");
+}
 function deleteChat(id) {
     var list = chatList();
     var idx = list.findIndex(function(m) { return m.id === id; });
@@ -2771,6 +2832,7 @@ function renderChat(scrollBottom) {
         appState.staffList.forEach(function(s) { if (s.id !== currentUser.id) opts += '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>'; });
         tagSel.innerHTML = opts;
     }
+    renderChatPinned();
     var list = chatList().slice().sort(function(a, b) { return (a.t || 0) - (b.t || 0); });
     if (!list.length) {
         box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:30px 0;font-size:13px;">Chưa có tin nhắn nào.</div>';
@@ -2779,8 +2841,9 @@ function renderChat(scrollBottom) {
     box.innerHTML = list.map(function(m) {
         var mine = m.senderId === currentUser.id;
         var canDel = mine || isEffectiveAdmin();
-        return '<div class="msg' + (mine ? " mine" : "") + '">' +
+        return '<div id="msg_' + m.id + '" class="msg' + (mine ? " mine" : "") + (m.pinned ? " pinned" : "") + '">' +
             '<div class="msg-meta"><b>' + esc(m.senderName) + '</b><span>' + fmtDT(m.t) + '</span>' +
+            '<button type="button" class="msg-pin" onclick="toggleChatPin(\'' + m.id + '\')">' + (m.pinned ? "📌 Bỏ ghim" : "📌 Ghim") + '</button>' +
             (canDel ? '<button type="button" class="msg-del" onclick="deleteChat(\'' + m.id + '\')">Xóa</button>' : "") + '</div>' +
             '<div class="msg-body">' + highlightMentions(esc(m.text)) + '</div></div>';
     }).join("");
@@ -2841,17 +2904,18 @@ function computeStatsBase(st, year, month) {
     var quota = getMonthQuota(year, month);
     var mk = toMonthKey(year, month);
     var mat = appState.schedules[mk] || {};
-    var k1 = 0, k2 = 0, k3 = 0, hc = 0, nC = 0, nbC = 0, lC = 0;
+    var k1 = 0, k2 = 0, k3 = 0, hc = 0, ctC = 0, halfC = 0, nC = 0, nbC = 0, lC = 0;
     for (var d = 1; d <= quota.totalDays; d++) {
         var cell = mat[st.id] && mat[st.id][d];
         if (!cell || !cell.published) continue;
         var c = cell.code;
         if (c === "K1") k1++; else if (c === "K2") k2++; else if (c === "K3") k3++; else if (c === "HC") hc++;
+        else if (c === "CT") ctC++; else if (c === "HC/2") halfC++;
         else if (c === "P") lC++; else if (c === "NB") nbC++; else nC++;
     }
     var leave = getAnnualLeaveInfo(st, year, month);
     return {
-        work: k1 + k2 + k3 + hc, n: nC, nb: nbC, leave: lC,
+        work: k1 + k2 + k3 + hc + ctC + halfC * 0.5, n: nC, nb: nbC, leave: lC,
         offRemain: Math.max(0, quota.sundays - nC), compRemain: Math.max(0, quota.compDays - nbC),
         used: leave.used, remain: leave.remain, quota: quota
     };
@@ -2865,8 +2929,8 @@ function statsValue(mk, sid, field, base) {
     return map[field];
 }
 function statsDraftSet(el, mk, sid, field, raw) {
-    var n = parseInt(raw, 10);
-    n = isNaN(n) ? 0 : Math.max(0, Math.min(999, n));
+    var n = parseFloat(raw);
+    n = isNaN(n) ? 0 : Math.max(0, Math.min(999, Math.round(n * 2) / 2));
     statsDraft[mk + "|" + sid + "|" + field] = n;
     el.classList.add("is-dirty");
     updateStatsBar();
@@ -3034,7 +3098,7 @@ function renderSheet3() {
             var dirty = statsDraft[mk + "|" + st.id + "|" + f[0]] !== undefined;
             var borderLeft = (f[0] === "workDays" || f[0] === "offRemain") ? "border-left:2px solid " + f[3] + ";" : "";
             if (canEdit) {
-                cells += '<td style="background:' + f[1] + ';' + borderLeft + '"><input type="number" min="0" max="999" class="stat-edit-input' + (dirty ? " is-dirty" : "") + '" style="color:' + f[2] + ';border-color:' + f[3] + ';" value="' + val + '" oninput="statsDraftSet(this, \'' + mk + '\', ' + st.id + ', \'' + f[0] + '\', this.value)"></td>';
+                cells += '<td style="background:' + f[1] + ';' + borderLeft + '"><input type="number" min="0" max="999" step="0.5" class="stat-edit-input' + (dirty ? " is-dirty" : "") + '" style="color:' + f[2] + ';border-color:' + f[3] + ';" value="' + val + '" oninput="statsDraftSet(this, \'' + mk + '\', ' + st.id + ', \'' + f[0] + '\', this.value)"></td>';
             } else {
                 cells += '<td style="font-weight:800;color:' + f[2] + ';background:' + f[1] + ';' + borderLeft + '">' + val + '</td>';
             }
@@ -3102,9 +3166,9 @@ function exportScheduleCSV() {
         tbl += '<tr><td>' + (i + 1) + '</td><td style="text-align:left;"><b>' + esc(st.name) + '</b></td>';
         range.forEach(function(dr) {
             var cell = appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][st.id] && appState.schedules[dr.monthKey][st.id][dr.day];
-            var show = (!cell || (!cell.published && !canEdit)) ? "-" : cell.code;
+            var show = (!cell || (!cell.published && !canEdit)) ? "-" : cellLabel(cell.code, cell.duty);
             var cc = cell ? cell.code : "";
-            var cls = cc === "K1" ? "k1" : cc === "K2" ? "k2" : cc === "K3" ? "k3" : cc === "HC" ? "hc" : cc === "P" ? "p" : "off";
+            var cls = cc === "K1" ? "k1" : cc === "K2" ? "k2" : cc === "K3" ? "k3" : (cc === "HC" || cc === "HC/2" || cc === "CT") ? "hc" : cc === "P" ? "p" : "off";
             tbl += '<td class="' + cls + '">' + show + '</td>';
         });
         tbl += '</tr>';
@@ -3134,7 +3198,7 @@ function loadInitialState() {
         ensureMonthExists(2026, 11);
         ensureMonthExists(2026, 12);
     }
-    ["statsOverrides", "notifRead", "notifDeleted", "pins", "cycleAnchors", "leaveYear"].forEach(function(k) {
+    ["statsOverrides", "notifRead", "notifDeleted", "pins", "cycleAnchors", "leaveYear", "seeds"].forEach(function(k) {
         if (!appState[k]) appState[k] = {};
     });
     ["requests", "notifications", "chat"].forEach(function(k) {
@@ -3157,6 +3221,39 @@ function loadInitialState() {
     } catch (e) {}
 }
 
+var SEED_REAL_KEY = "real_2026_12_01_20";
+var SEED_REAL_ROWS = {"1": "HC,HC,HC,HC,HC,N,HC,HC,HC,HC,HC,HC,N,HC,HC,CT,CT,CT,HC,N", "2": "HC,HC,HC,HC,HC,N,HC,HC,HC,HC,HC,HC,N,HC,HC,HC,HC,HC,HC,N", "3": "K2,NB,HC,HC,HC,N,K2,K2,HC,HC,K2,HC/T,N,K2,NB,HC,HC,HC,HC,N", "4": "HC,HC,K1,K1,K2,N,HC,HC,K1,K2,HC,K2,N,K1,K1,K2,NB,NB,K1,N", "5": "P,HC,HC,HC,HC,N,K2,K2,K2,K2/T,K2,K2,N,NB,K2,K2,K2,K1,K2,N", "6": "HC,K2,K2,K2,K1,N,K1,K1,K1,NB,K3,K3,HC,N/T,K1,K1,NB,K1,K2,N", "7": "K1,K1,NB,K3,K3,K3,NB,NB,K2,K1,K1/T,K1,N,K3,K3,NB,K1,K1,K1,K1", "8": "K1,K1,K1,K3,K3,K3,NB,K2,K2,K1,K1,K1,N,K3,K3,K2,K2,NB,NB,K1", "9": "K1,K1,K1,K3,K3,K3,K2,NB,K2,K1,K1,K1,N,K3,K3,NB,K2,K2,K1,K1", "10": "K1,K1,K1,K3,K3,K3,K2,K2,NB,K1,K1,K1,N,K3,K3,K2,NB,K2,K1,K1", "11": "K3,K3,K3,K2,NB,K2,K1,K1,N/T,K3,K3,K3,N,NB,K2,K1,K2,K2,K3,K3", "12": "K3,K3,K3,NB,K2,K2,K1,NB,NB,K3,K3,K3,N,K2,K2,NB,K1,K1,K3,K3", "13": "K3,K3,K3,K2,K2,K2,NB,K1,K1,K3,K3,NB,N,K2,K2,K1,K1,NB,K3,K3", "14": "K3,K3,K3,K2,K2,K2,K1,K1,K1,K3,NB,K3,N,K2,NB,K1,K1,K2,K3,K3", "15": "NB,K2,K2,NB,K1,K1,K3,K3,K3,K2,NB,NB,N/T,K1,NB,K3,K3,K3,K2,K2", "16": "K2,NB,K2,K1,K1,K1,K3,K3,K3,K2,K2,NB,HC,K1,K1,K3,K3,K3,NB,K2", "17": "K2,K2,K2,K1,NB,K1,K3,K3,K3,NB,K2,K2,HC,NB,K1,K3,K3,K3,K2,K2", "18": "K2,K2,NB,K1,K1,K1,K3,K3,K3,NB,NB,K2,NB,K1,NB,K3,K3,K3,NB,K2"};
+var initialPullDone = false;
+var seedBusy = false;
+function maybeSeedRealSchedule() {
+    if (seedBusy || !currentUser || !isEffectiveAdmin()) return;
+    if (getFirebaseRoomEndpoint() && !initialPullDone) return;
+    if (!appState.seeds) appState.seeds = {};
+    if (appState.seeds[SEED_REAL_KEY]) return;
+    seedBusy = true;
+    try {
+        recordUndoSnapshot();
+        ensureMonthExists(2026, 12);
+        var mk = "2026-12", n = 0;
+        Object.keys(SEED_REAL_ROWS).forEach(function(sid) {
+            var id = parseInt(sid, 10);
+            if (!getStaffById(id)) return;
+            var toks = SEED_REAL_ROWS[sid].split(",");
+            if (!appState.schedules[mk][id]) appState.schedules[mk][id] = {};
+            toks.forEach(function(tk, i) {
+                var duty = /\/T$/.test(tk);
+                var code = duty ? tk.slice(0, -2) : tk;
+                appState.schedules[mk][id][i + 1] = { code: code, baseCode: code, subNote: "", published: true, duty: duty };
+                n++;
+            });
+        });
+        appState.seeds[SEED_REAL_KEY] = true;
+        saveState(true);
+        refreshAllUI();
+        showZaloToast("Đã nạp lịch thực tế 1–20/12", n + " ô đã công khai. Dùng Undo nếu cần hoàn tác.");
+    } finally { seedBusy = false; }
+}
+
 function refreshAllUI() {
     try {
         updateUserHeaderUI();
@@ -3169,7 +3266,18 @@ function refreshAllUI() {
     }
 }
 
+function syncTopbarHeight() {
+    try {
+        var h = document.querySelector(".topbar");
+        if (h) document.documentElement.style.setProperty("--topH", Math.round(h.getBoundingClientRect().height) + "px");
+    } catch (e) {}
+}
+window.addEventListener("resize", syncTopbarHeight);
+window.addEventListener("orientationchange", syncTopbarHeight);
+
 window.onload = function() {
+    syncTopbarHeight();
+    try { if (window.ResizeObserver) new ResizeObserver(syncTopbarHeight).observe(document.querySelector(".topbar")); } catch (e) {}
     applyVersionToUI();
     initPWAManifestAndIcon();
     updateInstallButtonUI();
@@ -3181,7 +3289,14 @@ window.onload = function() {
     $("reqTargetDate").value = getRealTimeTodayStr();
     $("cycleFromDate").value = getRealTimeTodayStr();
     refreshAllUI();
-    startFirebaseRealtimeSync(true);
+    if (getFirebaseRoomEndpoint()) {
+        startFirebaseRealtimeSync(false);
+        pullStateFromFirebase(true).then(function() { initialPullDone = true; maybeSeedRealSchedule(); },
+                                         function() { initialPullDone = true; maybeSeedRealSchedule(); });
+    } else {
+        initialPullDone = true;
+        maybeSeedRealSchedule();
+    }
 };
 </script>
 </body>
