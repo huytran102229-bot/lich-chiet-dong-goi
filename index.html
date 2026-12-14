@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.5)</title>
+<title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.6)</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--primary:#2563eb;--primary-hover:#1d4ed8;--success:#059669;--danger:#dc2626;--radius:14px;--shadow-sm:0 1px 3px rgba(15,23,42,.08);--shadow-lg:0 10px 28px rgba(15,23,42,.22)}
 tr.grp-MGMT td.col-sticky-name{background-color:#fff;box-shadow:inset 5px 0 0 #475569,3px 0 8px -2px rgba(15,23,42,.12)}
@@ -246,7 +246,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
             <div>
                 <div class="brand-name">Lịch Làm Việc P. Chiết – Đóng Gói</div>
                 <div class="brand-sub">
-                    <span class="ver" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản mới">V2.5</span>
+                    <span class="ver" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản mới">V2.6</span>
                     <button type="button" id="cloudSyncPill" class="sync-pill" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ">☁️ Đồng bộ</button>
                 </div>
             </div>
@@ -355,7 +355,6 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
                         <option value="NB">Nghỉ bù</option>
                         <option value="P">Phép (P)</option>
                     </select>
-                    <label class="chk" title="Đánh dấu Trực (/T) cho ca đã chọn"><input type="checkbox" id="manualDuty"> Trực /T</label>
                     <span class="lbl">Từ ngày</span>
                     <input type="date" id="cycleFromDate" class="input-control sm">
                     <button type="button" class="btn btn-warning sm" onclick="applyManualGroupSchedule()" title="Áp dụng cho đúng ngày đã chọn ở ô Từ ngày">✓ Áp dụng</button>
@@ -513,7 +512,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
                         <th style="background:#fff7ed;color:#9a3412;min-width:74px;">Phép (P)</th>
                         <th style="background:#dcfce7;color:#14532d;min-width:84px;">Nghỉ còn lại</th>
                         <th style="background:#dcfce7;color:#14532d;min-width:82px;">Bù còn lại</th>
-                        <th style="background:#dcfce7;color:#14532d;min-width:92px;" title="Số ngày phép đã dùng trong năm (tự tính từ lịch)">Phép sử dụng</th>
+                        <th style="background:#dcfce7;color:#14532d;min-width:92px;" title="Số ngày phép đã dùng trong năm (tự tính từ lịch, Trưởng phòng/Trợ lý có thể sửa trực tiếp)">Phép sử dụng</th>
                         <th style="background:#dcfce7;color:#14532d;min-width:96px;" title="Trưởng phòng nhập số phép còn lại; khi dùng phép, số này tự giảm">Phép còn lại</th>
                     </tr>
                 </thead>
@@ -704,7 +703,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
         <button type="button" class="cell-btn sh-CT" style="width:100%;height:32px;" onclick="applyCellShift('CT')">CT</button>
         <button type="button" class="cell-btn sh-HC2" style="width:100%;height:32px;" onclick="applyCellShift('HC/2')">HC/2</button>
         <button type="button" class="btn-chip" style="height:32px;padding:0;" onclick="toggleSubNote('Thay TC')">Thay TC</button>
-        <label class="chk" style="grid-column:1/-1;justify-content:center;"><input type="checkbox" id="popoverDuty"> Trực (/T) — tích rồi bấm ca</label>
+        <label class="chk" style="grid-column:1/-1;justify-content:center;"><input type="checkbox" id="popoverDuty" onchange="toggleCellDuty()"> Trực (/T)</label>
     </div>
 </div>
 
@@ -733,7 +732,7 @@ table.stats-table thead .col-sticky-name{z-index:25!important;background:#e2e8f0
 <script>
 "use strict";
 
-var APP_VERSION = "2.5";
+var APP_VERSION = "2.6";
 
 function $(id) { return document.getElementById(id); }
 
@@ -1035,8 +1034,26 @@ var isApplyingFirebaseRemote = false;
 var firebaseSyncTimer = null;
 var rangeInitDone = false;
 
+function toObjMap(x) {
+    if (x === null || x === undefined) return x;
+    if (Array.isArray(x)) {
+        var o = {};
+        x.forEach(function(v, i) { if (v !== null && v !== undefined) o[i] = toObjMap(v); });
+        return o;
+    }
+    if (typeof x === "object") {
+        Object.keys(x).forEach(function(k) { x[k] = toObjMap(x[k]); });
+        return x;
+    }
+    return x;
+}
+function normalizeState(st) {
+    if (!st || typeof st !== "object") return st;
+    ["schedules", "statsOverrides", "leaveYear", "leaveUsedAdj"].forEach(function(k) { if (st[k]) st[k] = toObjMap(st[k]); });
+    return st;
+}
 function parseLastSynced() {
-    try { return firebaseLastRemoteSerialized ? JSON.parse(firebaseLastRemoteSerialized) : {}; }
+    try { return firebaseLastRemoteSerialized ? normalizeState(JSON.parse(firebaseLastRemoteSerialized)) : {}; }
     catch (e) { return {}; }
 }
 function pushStateToFirebase(toastTitle, toastBody) {
@@ -1056,6 +1073,7 @@ async function doPushStateToFirebase(toastTitle, toastBody) {
         if (!getRes.ok) throw new Error("GET " + getRes.status);
         var remoteData = await getRes.json();
         if (remoteData && remoteData.state && Array.isArray(remoteData.state.staffList) && remoteData.state.schedules) {
+            normalizeState(remoteData.state);
             merged = mergeState3(parseLastSynced(), appState, remoteData.state);
         }
         if (!merged.statsOverrides) merged.statsOverrides = {};
@@ -1095,6 +1113,7 @@ async function pullStateFromFirebase(isInitialPull) {
         var remoteData = await res.json();
         if (!remoteData || !remoteData.state || !Array.isArray(remoteData.state.staffList) || !remoteData.state.schedules) return;
 
+        normalizeState(remoteData.state);
         var remoteSerialized = JSON.stringify(remoteData.state);
         var canonRemote = canonStr(remoteData.state);
         if (canonRemote === canonStr(parseLastSynced())) {
@@ -1293,7 +1312,7 @@ var staffFilterState = { mode: "ALL", selectedIds: [] };
 var appState = {
     staffList: [], schedules: {}, statsOverrides: {}, requests: [],
     notifications: [], notifRead: {}, notifDeleted: {}, chat: [],
-    cycleAnchors: {}, leaveYear: {}, pins: {}, seeds: {}
+    cycleAnchors: {}, leaveYear: {}, leaveUsedAdj: {}, pins: {}, seeds: {}
 };
 
 var syncChannel = null;
@@ -2123,7 +2142,7 @@ function applyManualGroupSchedule() {
     var toStr = fromStr;
     var group = $("manualTargetGroup").value;
     var shiftCode = $("manualShiftCode").value;
-    var manualDuty = !!($("manualDuty") && $("manualDuty").checked);
+    var manualDuty = false;
     var range = getDateRange(fromStr, toStr);
     if (!range.length) { showZaloToast("Ngày không hợp lệ", "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc."); return; }
     var targets = (group === "ALL") ? appState.staffList : appState.staffList.filter(function(s) { return s.group === group; });
@@ -2384,15 +2403,14 @@ function closeShiftPopover() {
     $("shiftPopover").classList.add("hidden");
     popoverTarget = null;
 }
-function applyCellShift(newCode) {
+function applyCellShift(newCode, dutyOverride) {
     if (!popoverTarget || !isEffectiveAdmin()) return;
     recordUndoSnapshot();
-    var duty = !!($("popoverDuty") && $("popoverDuty").checked);
     var staffId = popoverTarget.staffId, y = popoverTarget.year, m = popoverTarget.month, d = popoverTarget.day;
     var mk = toMonthKey(y, m);
     ensureMonthExists(y, m);
     var st = getStaffById(staffId);
-    var violation = checkK3ToHCViolation(staffId, y, m, d, newCode);
+    var violation = (dutyOverride !== undefined) ? { violated: false } : checkK3ToHCViolation(staffId, y, m, d, newCode);
     if (violation.violated) {
         if (violation.direction === "PREV_K3") {
             showZaloToast("🚫 Sau Ca 3 không được xếp HC hoặc Ca 1!", st.name + ": " + violation.message);
@@ -2407,7 +2425,8 @@ function applyCellShift(newCode) {
     }
     if (!appState.schedules[mk][staffId]) appState.schedules[mk][staffId] = {};
     var oldCell = appState.schedules[mk][staffId][d] || { code: "N", published: false };
-    var subNote = (newCode === "K1" || newCode === "K2" || newCode === "K3") && st.subType === "TC" ? "Thay TC" : "";
+    var duty = (dutyOverride !== undefined) ? !!dutyOverride : !!oldCell.duty;
+    var subNote = (dutyOverride !== undefined) ? (oldCell.subNote || "") : ((newCode === "K1" || newCode === "K2" || newCode === "K3") && st.subType === "TC" ? "Thay TC" : "");
     appState.schedules[mk][staffId][d] = { code: newCode, baseCode: oldCell.baseCode || newCode, subNote: subNote, published: oldCell.published, duty: duty };
     closeShiftPopover();
     if ((oldCell.code !== newCode || !!oldCell.duty !== duty) && oldCell.published) {
@@ -2419,6 +2438,18 @@ function applyCellShift(newCode) {
         saveState(true);
     }
     renderSheet1();
+}
+function toggleCellDuty() {
+    if (!popoverTarget || !isEffectiveAdmin()) return;
+    var mk = toMonthKey(popoverTarget.year, popoverTarget.month);
+    var cell = appState.schedules[mk] && appState.schedules[mk][popoverTarget.staffId] && appState.schedules[mk][popoverTarget.staffId][popoverTarget.day];
+    var want = !!$("popoverDuty").checked;
+    if (!cell || !cell.code) {
+        $("popoverDuty").checked = false;
+        showZaloToast("Chưa có ca", "Hãy chọn ca cho ô này trước, rồi tích Trực.");
+        return;
+    }
+    applyCellShift(cell.code, want);
 }
 function toggleSubNote(label) {
     if (!popoverTarget || !isEffectiveAdmin()) return;
@@ -2924,8 +2955,8 @@ function statsValue(mk, sid, field, base) {
     var key = mk + "|" + sid + "|" + field;
     if (statsDraft[key] !== undefined) return statsDraft[key];
     var ov = (appState.statsOverrides[mk] && appState.statsOverrides[mk][sid]) || {};
-    if (field !== "annualRemain" && ov[field] !== undefined) return ov[field];
-    var map = { workDays: base.work, nDays: base.n, nbDays: base.nb, leaveDays: base.leave, offRemain: base.offRemain, compRemain: base.compRemain, annualRemain: base.remain };
+    if (field !== "annualRemain" && field !== "annualUsed" && ov[field] !== undefined) return ov[field];
+    var map = { workDays: base.work, nDays: base.n, nbDays: base.nb, leaveDays: base.leave, offRemain: base.offRemain, compRemain: base.compRemain, annualRemain: base.remain, annualUsed: base.used };
     return map[field];
 }
 function statsDraftSet(el, mk, sid, field, raw) {
@@ -2949,13 +2980,18 @@ function saveStatsDraft() {
     if (!isEffectiveAdmin() || !statsDirtyCount()) return;
     recordUndoSnapshot();
     var months = {};
-    Object.keys(statsDraft).forEach(function(key) {
+    Object.keys(statsDraft).sort(function(a, b) { return (b.indexOf("|annualUsed") > 0 ? 1 : 0) - (a.indexOf("|annualUsed") > 0 ? 1 : 0); }).forEach(function(key) {
         var parts = key.split("|");
         var mk = parts[0], sid = parseInt(parts[1], 10), field = parts[2], val = statsDraft[key];
         months[mk] = true;
         var st = getStaffById(sid);
         if (!st) return;
-        if (field === "annualRemain") {
+        if (field === "annualUsed") {
+            var uy = parseInt(mk.split("-")[0], 10), um = parseInt(mk.split("-")[1], 10);
+            if (!appState.leaveUsedAdj) appState.leaveUsedAdj = {};
+            if (!appState.leaveUsedAdj[uy]) appState.leaveUsedAdj[uy] = {};
+            appState.leaveUsedAdj[uy][sid] = val - countPublishedLeaveInYear(sid, uy, um);
+        } else if (field === "annualRemain") {
             var yr = parseInt(mk.split("-")[0], 10), mo = parseInt(mk.split("-")[1], 10);
             setRemainingLeave(st, yr, mo, val);
         } else {
@@ -2978,9 +3014,13 @@ function setRemainingLeave(st, year, month, remaining) {
     if (!appState.leaveYear) appState.leaveYear = {};
     if (!appState.leaveYear[year]) appState.leaveYear[year] = {};
     var carry = getLeaveCarryIn(st, year);
-    var used = countPublishedLeaveInYear(st.id, year, month);
+    var used = usedLeaveInYear(st.id, year, month);
     var ent = remaining - carry + used;
     appState.leaveYear[year][st.id] = Math.max(0, ent);
+}
+function usedLeaveInYear(staffId, year, uptoMonth) {
+    var adj = (appState.leaveUsedAdj && appState.leaveUsedAdj[year] && Number(appState.leaveUsedAdj[year][staffId])) || 0;
+    return Math.max(0, countPublishedLeaveInYear(staffId, year, uptoMonth) + adj);
 }
 function countPublishedLeaveInYear(staffId, year, uptoMonth) {
     var n = 0;
@@ -3004,13 +3044,13 @@ function getLeaveCarryIn(st, year) {
     if (year <= 2026) return 0;
     var prev = year - 1;
     var total = getYearEntitlement(st, prev) + getLeaveCarryIn(st, prev);
-    var used = countPublishedLeaveInYear(st.id, prev, 12);
+    var used = usedLeaveInYear(st.id, prev, 12);
     return Math.min(MAX_LEAVE_CARRY, Math.max(0, total - used));
 }
 function getAnnualLeaveInfo(st, year, month) {
     var ent = getYearEntitlement(st, year);
     var carry = getLeaveCarryIn(st, year);
-    var used = countPublishedLeaveInYear(st.id, year, month);
+    var used = usedLeaveInYear(st.id, year, month);
     return { entitlement: ent, carryIn: carry, used: used, remain: ent + carry - used };
 }
 
@@ -3103,7 +3143,13 @@ function renderSheet3() {
                 cells += '<td style="font-weight:800;color:' + f[2] + ';background:' + f[1] + ';' + borderLeft + '">' + val + '</td>';
             }
         });
-        cells += '<td style="font-weight:800;color:#14532d;background:#f0fdf4;">' + base.used + '</td>';
+        var usedVal = statsValue(mk, st.id, "annualUsed", base);
+        var usedDirty = statsDraft[mk + "|" + st.id + "|annualUsed"] !== undefined;
+        if (canEdit) {
+            cells += '<td style="background:#f0fdf4;"><input type="number" min="0" max="999" step="0.5" class="stat-edit-input' + (usedDirty ? " is-dirty" : "") + '" style="color:#14532d;border-color:#4ade80;" value="' + usedVal + '" oninput="statsDraftSet(this, \'' + mk + '\', ' + st.id + ', \'annualUsed\', this.value)"></td>';
+        } else {
+            cells += '<td style="font-weight:800;color:#14532d;background:#f0fdf4;">' + usedVal + '</td>';
+        }
         var remainVal = statsValue(mk, st.id, "annualRemain", base);
         var remainDirty = statsDraft[mk + "|" + st.id + "|annualRemain"] !== undefined;
         if (canEdit) {
@@ -3131,7 +3177,7 @@ function exportStatsCSV() {
             '<td>' + statsValue(mk, st.id, "leaveDays", base) + '</td>' +
             '<td>' + statsValue(mk, st.id, "offRemain", base) + '</td>' +
             '<td>' + statsValue(mk, st.id, "compRemain", base) + '</td>' +
-            '<td>' + base.used + '</td>' +
+            '<td>' + statsValue(mk, st.id, "annualUsed", base) + '</td>' +
             '<td>' + statsValue(mk, st.id, "annualRemain", base) + '</td></tr>';
     }).join("");
     var tbl = '<table><thead><tr><th colspan="10" style="font-size:13pt;background:#1e3a8a;color:#fff;">THỐNG KÊ THÁNG ' + month + '/' + year + ' — P. CHIẾT – ĐÓNG GÓI</th></tr>' +
@@ -3184,7 +3230,7 @@ function loadInitialState() {
         if (raw) {
             var parsed = JSON.parse(raw);
             if (parsed && parsed.schedules && Array.isArray(parsed.staffList) && parsed.staffList.length > 0) {
-                appState = parsed;
+                appState = normalizeState(parsed);
                 loaded = true;
             }
         }
@@ -3198,7 +3244,7 @@ function loadInitialState() {
         ensureMonthExists(2026, 11);
         ensureMonthExists(2026, 12);
     }
-    ["statsOverrides", "notifRead", "notifDeleted", "pins", "cycleAnchors", "leaveYear", "seeds"].forEach(function(k) {
+    ["statsOverrides", "notifRead", "notifDeleted", "pins", "cycleAnchors", "leaveYear", "leaveUsedAdj", "seeds"].forEach(function(k) {
         if (!appState[k]) appState[k] = {};
     });
     ["requests", "notifications", "chat"].forEach(function(k) {
@@ -3256,6 +3302,7 @@ function maybeSeedRealSchedule() {
 
 function refreshAllUI() {
     try {
+        if (!$("viewStartDate").value || !$("viewEndDate").value) initRangeFromData();
         updateUserHeaderUI();
         updateNotifUI();
         renderSheet1();
@@ -3284,18 +3331,25 @@ window.onload = function() {
     startAutoUpdateChecker();
     loadInitialState();
     startRealTimeClockSync();
-    pruneExpiredHistory();
+    try { pruneExpiredHistory(); } catch (e) { console.warn(e); }
     initRangeFromData();
     $("reqTargetDate").value = getRealTimeTodayStr();
     $("cycleFromDate").value = getRealTimeTodayStr();
     refreshAllUI();
     if (getFirebaseRoomEndpoint()) {
         startFirebaseRealtimeSync(false);
-        pullStateFromFirebase(true).then(function() { initialPullDone = true; maybeSeedRealSchedule(); },
-                                         function() { initialPullDone = true; maybeSeedRealSchedule(); });
+        var afterSync = function() {
+            initialPullDone = true;
+            try { maybeSeedRealSchedule(); } catch (e) { console.warn(e); }
+            initRangeFromData();
+            renderSheet1();
+        };
+        pullStateFromFirebase(true).then(afterSync, afterSync);
     } else {
         initialPullDone = true;
         maybeSeedRealSchedule();
+        initRangeFromData();
+        renderSheet1();
     }
 };
 </script>

@@ -1,12 +1,12 @@
 /* ============================================================================
-   Service Worker — Lịch Làm Việc P. Chiết – Đóng Gói (V2.5)
+   Service Worker — Lịch Làm Việc P. Chiết – Đóng Gói (V2.6)
    - Luôn lấy bản mới từ mạng trước, lỗi mạng mới dùng bản đã lưu
    - Nhận Web Push; KHÔNG hiện thông báo hệ thống khi app đang mở (màn hình đang hiển thị)
    - Chấm đỏ số thông báo trên icon ứng dụng
    ============================================================================ */
 "use strict";
 
-var SW_VERSION = "2.5";
+var SW_VERSION = "2.6";
 var CACHE_NAME = "pcdg-shell-v" + SW_VERSION;
 var META_CACHE = "pcdg-meta";
 var BADGE_KEY = "./__badge_count";
