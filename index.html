@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.11)</title>
+<title>Lịch Làm Việc P. Chiết – Đóng Gói (V2.12)</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--primary:#2563eb;--primary-hover:#1d4ed8;--success:#059669;--danger:#dc2626;--radius:14px;--shadow-sm:0 1px 3px rgba(15,23,42,.08);--shadow-lg:0 10px 28px rgba(15,23,42,.22)}
 tr.grp-MGMT td.col-sticky-name{background-color:#fff;box-shadow:inset 5px 0 0 #475569,3px 0 8px -2px rgba(15,23,42,.12)}
@@ -267,7 +267,7 @@ table.stats-table thead tr:nth-child(2) th{top:36px;z-index:14}
             <div>
                 <div class="brand-name">Lịch Làm Việc P. Chiết – Đóng Gói</div>
                 <div class="brand-sub">
-                    <span class="ver" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản mới">V2.11</span>
+                    <span class="ver" id="appVersionBadge" onclick="checkForNewVersion(true)" title="Bấm để kiểm tra bản mới">V2.12</span>
                     <button type="button" id="cloudSyncPill" class="sync-pill" onclick="openCloudConfigModal()" title="Cấu hình đồng bộ">☁️ Đồng bộ</button>
                 </div>
             </div>
@@ -787,7 +787,7 @@ table.stats-table thead tr:nth-child(2) th{top:36px;z-index:14}
 <script>
 "use strict";
 
-var APP_VERSION = "2.11";
+var APP_VERSION = "2.12";
 
 function $(id) { return document.getElementById(id); }
 
@@ -2692,18 +2692,7 @@ document.addEventListener("click", function() { closeShiftPopover(); });
 
 function renderAutoLeaveNotice(seen) {
     var box = document.getElementById("autoLeaveNotice");
-    if (!box) {
-        var card = $("scheduleBody").closest(".table-card");
-        if (!card) return;
-        box = document.createElement("div");
-        box.id = "autoLeaveNotice";
-        box.className = "auto-leave-notice";
-        card.parentNode.insertBefore(box, card);
-    }
-    var names = Object.keys(seen);
-    box.style.display = names.length ? "block" : "none";
-    box.innerHTML = names.length ? "⚠️ <b>Đang tính phép</b> do nghỉ quá số ngày trong tháng: " +
-        names.map(function(n) { return esc(n) + " (" + seen[n] + " ngày)"; }).join(", ") : "";
+    if (box) box.style.display = "none";
 }
 function renderSheet1() {
     updateUserHeaderUI();
@@ -3245,7 +3234,7 @@ function computeStatsBase(st, year, month) {
         else if (c === "CT") ctC++; else if (c === "HC/2") halfC++;
         else if (c === "P") lC++; else if (c === "NB") nbC++; else nC++;
     }
-    var auto = autoLeaveMapOf(mk, st.id), autoDays = 0, halfOver = 0;
+    var auto = autoLeaveMapOf(mk, st.id), autoDays = 0, halfOver = 0, nbOver = 0;
     Object.keys(auto).forEach(function(d) {
         var cell = mat[st.id] && mat[st.id][d];
         if (!cell || !cell.published) return;
@@ -3253,14 +3242,13 @@ function computeStatsBase(st, year, month) {
         if (cell.code === "P") return;
         lC += auto[d];
         if (cell.code === "HC/2") halfOver++;
-        else if (cell.code === "NB") nbC -= auto[d];
-        else nC -= auto[d];
+        else if (cell.code === "NB") nbOver += auto[d];
     });
     var leave = getAnnualLeaveInfo(st, year, month);
     return {
         k1: k1, k2: k2, k3: k3, half: halfC, hcAll: hc + ctC + halfC * 0.5,
         work: k1 + k2 + k3 + hc + ctC + halfC * 0.5, n: nC, nb: nbC, leave: lC,
-        offRemain: Math.max(0, quota.sundays - nC), compRemain: quota.compDays - nbC - (halfC - halfOver) * 0.5, autoLeave: autoDays,
+        offRemain: Math.max(0, quota.sundays - nC), compRemain: quota.compDays - (nbC - nbOver) - (halfC - halfOver) * 0.5, autoLeave: autoDays,
         used: leave.used, remain: leave.remain, quota: quota
     };
 }
