@@ -1555,6 +1555,78 @@ html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6
 html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6)::before{color:#D1006C;font-weight:800}
 html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6),html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6) *{color:#007A96!important}
 }
+/* ===== V3.5: chỉ điện thoại / tablet dưới 960px ===== */
+#chatFab,#chatSheet{display:none}
+/* nút khoảng ngày đang chọn giữ sáng (điện thoại + máy tính) */
+@media screen{
+body .s1-toolbar .chips .btn-chip.rng-on{background:linear-gradient(135deg,#128a4d,#0a6f4a)!important;color:#fff!important;border-color:#128a4d!important;box-shadow:0 0 0 3px rgba(18,138,77,.22)}
+html[data-theme="dark"] body .s1-toolbar .chips .btn-chip.rng-on{background:#10B981!important;color:#06251A!important;border-color:#6EE7B7!important;box-shadow:0 0 0 3px rgba(52,211,153,.28)}
+}
+#staffEditModal .modal-actions{flex-wrap:wrap}
+#staffEditModal .staff-del-inmodal{margin-right:auto}
+@media screen and (max-width:959px){
+/* 1. Họ và tên trên một hàng */
+#view-sheet1 table.sched-table{table-layout:auto;width:max-content}
+#view-sheet1 table.sched-table col.col-name{width:auto}
+#view-sheet1 table.sched-table .col-sticky-name{width:auto!important;min-width:112px!important;max-width:none!important;white-space:nowrap}
+#view-sheet1 table.sched-table .col-sticky-name .staff-fullname{white-space:nowrap;font-size:11px;overflow:visible}
+#view-sheet1 table.sched-table thead .col-sticky-name span{display:none}
+#view-sheet1 table.sched-table .name-row-flex{gap:3px;justify-content:space-between}
+/* 4. bỏ ✕ cạnh tên: xóa nằm trong hộp Đổi tên / Cập nhật */
+#view-sheet1 table.sched-table .col-sticky-name{min-width:96px!important;padding-right:5px!important}
+#leaveTypeGroup{grid-column:1/-1}
+/* 3b. nút khoảng ngày đang chọn thì sáng (chế độ tối) */
+/* 3a. số trong ô nhập thống kê (chế độ tối) */
+html[data-theme="dark"] body #view-sheet3 .stat-edit-input{color:#F1F5F9!important;background:#1E2630!important;border-color:#56687F!important;-webkit-text-fill-color:currentColor}
+html[data-theme="dark"] body #view-sheet3 td:nth-child(-n+5) .stat-edit-input{color:#A9DCFF!important}
+html[data-theme="dark"] body #view-sheet3 td:nth-child(6) .stat-edit-input{color:#6EE7B7!important;border-color:#34D399!important}
+html[data-theme="dark"] body #view-sheet3 td:nth-child(7) .stat-edit-input,html[data-theme="dark"] body #view-sheet3 td:nth-child(8) .stat-edit-input{color:#FFC48A!important}
+html[data-theme="dark"] body #view-sheet3 td:nth-child(9) .stat-edit-input{color:#FDA4AF!important}
+html[data-theme="dark"] body #view-sheet3 td:nth-child(n+10) .stat-edit-input{color:#86EFAC!important}
+html[data-theme="dark"] body #view-sheet3 .stat-edit-input[style*="#b91c1c"]{color:#FF8A8A!important;border-color:#F87171!important}
+html[data-theme="dark"] body #view-sheet3 .stat-edit-input.is-dirty{background:#43301C!important;border-color:#FB923C!important}
+/* 3c. Tổng làm / Tổng nghỉ (chế độ tối) */
+html[data-theme="dark"] body #view-sheet1 table.sched-table tfoot tr:first-child td{background:#17463A!important;color:#8CF5C8!important;box-shadow:inset 0 0 0 100px #17463A;font-size:13px}
+html[data-theme="dark"] body #view-sheet1 table.sched-table tfoot tr:last-child td{background:#4A341D!important;color:#FFD08A!important;box-shadow:inset 0 0 0 100px #4A341D;font-size:13px}
+/* 4. Thu gọn / Excel / In một hàng đều nhau */
+.s1-toolbar .tb-right{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0}
+.s1-toolbar .tb-right > .btn{width:100%;min-width:0;margin:0;height:46px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.s1-toolbar .tb-right > .btn.hidden{display:none}
+.s1-toolbar .tb-right > .btn .ic{margin:0;flex:none}
+/* 2. Bong bóng chat */
+#chatFab{display:flex;position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;z-index:60;align-items:center;justify-content:center;background:linear-gradient(135deg,#17b764,#0a6f8c);color:#fff;border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 22px -6px rgba(0,0,0,.45)}
+#chatFab svg{width:26px;height:26px;margin:0}
+#chatFab b{position:absolute;top:-4px;right:-4px;min-width:21px;height:21px;border-radius:11px;background:#e11d48;color:#fff;font-size:11.5px;line-height:21px;padding:0 5px}
+#chatFab.hidden,#chatFab b.hidden{display:none}
+#chatSheet{display:flex;position:fixed;inset:0;z-index:70;background:rgba(5,12,20,.55);align-items:flex-end;justify-content:center}
+#chatSheet.hidden{display:none}
+#chatSheet .cs-box{width:100%;max-width:560px;height:80%;display:flex;flex-direction:column;background:#f4fbf8;color:var(--au-ink);border-radius:24px 24px 0 0;padding:6px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px -14px rgba(0,0,0,.5)}
+#chatSheet .cs-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 8px;font-size:15px;font-weight:800}
+#chatSheet .cs-close{width:44px;height:44px;border-radius:14px;background:rgba(120,140,160,.18);color:inherit;font-size:18px}
+#chatSheet #pane-chat{flex:1;min-height:0;display:flex;flex-direction:column}
+#chatSheet .chat-list{flex:1;height:auto;min-height:0;max-height:none}
+#chatSheet .chat-pinned{flex:none;max-height:22%;overflow-y:auto}
+#chatSheet .chat-compose{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+#chatSheet .chat-compose select{grid-column:1/-1;width:100%}
+#chatSheet .chat-compose textarea{width:100%;min-width:0;resize:none}
+#chatSheet .chat-compose .btn{width:72px;align-self:stretch}
+html[data-theme="dark"] #chatSheet .cs-box{background:#253140}
+body.chat-open{overflow:hidden}
+/* chữ tin nhắn chế độ tối (khung nổi và tab Đơn) */
+html[data-theme="dark"] body :is(#chatSheet,#view-sheet2) .msg-body{color:#F1F5F9!important}
+html[data-theme="dark"] body :is(#chatSheet,#view-sheet2) .msg-meta span:not([class]){color:#B8C5D5}
+body{padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+html[data-theme="dark"] body :is(#chatSheet,#view-sheet2) .msg .msg-del{color:#FCA5A5!important}
+html[data-theme="dark"] body :is(#chatSheet,#view-sheet2) .msg .msg-pin{color:#FCD34D!important}
+}
+@media screen and (min-width:600px) and (max-width:959px){body{padding-bottom:90px}#chatFab{bottom:calc(20px + env(safe-area-inset-bottom))}}
+@media screen and (max-width:599px) and (pointer:coarse){body:has(textarea:focus,input:not([type=checkbox]):not([type=radio]):not([type=date]):focus) #chatFab{display:none}}
+@media screen and (min-width:960px) and (pointer:coarse){
+body :is(button,select,label.chk,input.input-control){min-height:44px}
+body #view-sheet1 .mob-today{min-height:44px!important}
+body .bell-btn,body .modal-head button{min-width:44px}
+}
+@media print{#chatFab,#chatSheet{display:none!important}}
 </style>
 </head>
 <body>
@@ -1754,8 +1826,12 @@ html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="form-group">
                 <div>
-                    <label class="form-label">Ngày đăng ký</label>
+                    <label class="form-label" id="reqDateLabel">Từ ngày</label>
                     <input type="date" id="reqTargetDate" class="input-control" style="width:100%;" onchange="updateFormShiftPreview()">
+                </div>
+                <div id="leaveEndGroup">
+                    <label class="form-label">Đến ngày <span style="font-weight:400;color:#94a3b8;">(nghỉ nhiều ngày)</span></label>
+                    <input type="date" id="reqEndDate" class="input-control" style="width:100%;" onchange="updateLeaveRangeHint()">
                 </div>
                 <div id="leaveTypeGroup">
                     <label class="form-label">Loại nghỉ</label>
@@ -1775,6 +1851,7 @@ html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6
                     </select>
                 </div>
             </div>
+            <div id="leaveRangeHint" class="form-group hidden" style="font-size:12.5px;font-weight:700;"></div>
             <div id="swapPartnerGroup" class="form-group hidden">
                 <label class="form-label">Đổi ca với đồng nghiệp (Không bắt buộc)</label>
                 <select id="reqPartnerSelect" class="input-control" style="width:100%;">
@@ -2035,6 +2112,7 @@ html:not([data-theme="dark"]) body #view-sheet3 table.stats-table td:nth-child(6
                     </select></div>
             </div>
             <div class="modal-actions">
+                <button type="button" id="staffModalDelete" class="btn btn-danger staff-del-inmodal hidden" onclick="deleteStaffFromModal()">🗑️ Xóa thành viên</button>
                 <button type="button" class="btn btn-outline" onclick="closeStaffEditModal()">Hủy</button>
                 <button type="button" class="btn btn-success" onclick="saveStaffModal()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Lưu thành viên</button>
             </div>
@@ -2129,7 +2207,7 @@ var KEY_SUF = IS_PREVIEW ? "_preview" : "";
 var DEFAULT_ROOM = IS_PREVIEW ? "p-chiet-dong-goi-preview" : "p-chiet-dong-goi-main";
 // "Hoàn Thiện": số hiển thị trùng số nội bộ (V3.x). Mỗi lần sửa: tăng APP_VERSION (3.1, 3.2...) và SW_VERSION trong sw.js.
 var APP_NAME = "Hoàn Thiện";
-var APP_VERSION = "3.4";
+var APP_VERSION = "3.5";
 function verLabel(v) { var p = String(v).split("."); return "V" + p[0] + "." + (p[1] || "0"); }
 
 function $(id) { return document.getElementById(id); }
@@ -3957,14 +4035,53 @@ function initRangeFromData() {
     var start = toDateStr(p.year, p.month, 1);
     var latest = findLatestPublished();
     var end = (latest && latest > start) ? latest : addDaysStr(start, 14);
-    $("viewStartDate").value = start;
-    $("viewEndDate").value = end;
+    var saved = restoreViewRange();
+    $("viewStartDate").value = saved ? saved.s : start;
+    $("viewEndDate").value = saved ? saved.e : end;
+}
+
+// V3.5: nhớ khoảng ngày người dùng đã chọn (lưu riêng trên từng máy)
+var RANGE_KEY = "pc_dg_viewrange" + KEY_SUF;
+function readViewRange() {
+    try {
+        var r = JSON.parse(localStorage.getItem(RANGE_KEY));
+        var ok = /^\d{4}-\d{2}-\d{2}$/;
+        return (r && ok.test(r.s) && ok.test(r.e) && r.s <= r.e) ? r : null;
+    } catch (e) { return null; }
+}
+function saveViewRange(mode) {
+    var s = $("viewStartDate").value, e = $("viewEndDate").value;
+    if (!s || !e) return;
+    try { localStorage.setItem(RANGE_KEY, JSON.stringify({ mode: mode, s: s, e: e })); } catch (err) {}
+}
+function restoreViewRange() {
+    var r = readViewRange();
+    if (!r) return null;
+    var today = ($("systemTodayInput") || {}).value || getRealTimeTodayStr();
+    if (r.mode === "next7") { r.s = today; r.e = addDaysStr(today, 6); }
+    else if (r.mode === "thisMonth") {
+        var p = parseDateStr(today);
+        r.s = toDateStr(p.year, p.month, 1);
+        r.e = toDateStr(p.year, p.month, daysInMonth(p.year, p.month));
+    }
+    try { localStorage.setItem(RANGE_KEY, JSON.stringify(r)); } catch (err) {}
+    return r;
+}
+function markRangeChips() {
+    var r = readViewRange();
+    var on = r && r.s === $("viewStartDate").value && r.e === $("viewEndDate").value ? r.mode : "";
+    document.querySelectorAll(".s1-toolbar .chips .btn-chip").forEach(function(b) {
+        var hit = !!on && (b.getAttribute("onclick") || "").indexOf("'" + on + "'") >= 0;
+        b.classList.toggle("rng-on", hit);
+        b.setAttribute("aria-pressed", hit ? "true" : "false");
+    });
 }
 
 function openAddStaffModal() {
     if (!isEffectiveAdmin()) return;
     editingStaffId = null;
     $("staffModalTitle").innerText = "➕ Thêm Thành Viên";
+    $("staffModalDelete").classList.add("hidden");
     $("staffModalName").value = "";
     $("staffModalRole").value = "NV Vận hành (Kíp A)";
     $("staffModalGroup").value = "A";
@@ -3981,9 +4098,16 @@ function openRenameStaffModal(id) {
     $("staffModalRole").value = st.roleTitle;
     $("staffModalGroup").value = st.group;
     $("staffModalIsTC").value = st.isShiftTC ? "1" : "0";
+    $("staffModalDelete").classList.toggle("hidden", !!st.isAdmin);
     $("staffEditModal").classList.remove("hidden");
 }
 function closeStaffEditModal() { $("staffEditModal").classList.add("hidden"); editingStaffId = null; }
+function deleteStaffFromModal() {
+    var id = editingStaffId;
+    if (!id) return;
+    closeStaffEditModal();
+    promptDeleteStaff(id);
+}
 function saveStaffModal() {
     if (!isEffectiveAdmin()) return;
     var rawName = $("staffModalName").value.trim().toUpperCase();
@@ -4057,6 +4181,7 @@ function onRangeInputChange() {
     var s = $("viewStartDate").value, e = $("viewEndDate").value;
     if (!s || !e) return;
     if (s > e) $("viewEndDate").value = s;
+    saveViewRange("custom");
     renderSheet1();
 }
 function applyQuickRange(type) {
@@ -4074,6 +4199,7 @@ function applyQuickRange(type) {
         sEl.value = toDateStr(p.year, p.month, 1);
         eEl.value = toDateStr(p.year, p.month, daysInMonth(p.year, p.month));
     }
+    saveViewRange(type);
     renderSheet1();
 }
 function clearScheduleRange() {
@@ -4194,6 +4320,7 @@ function renderAutoLeaveNotice(seen) {
 }
 function renderSheet1() {
     updateUserHeaderUI();
+    markRangeChips();
     var range = getDateRange($("viewStartDate").value || "2026-12-01", $("viewEndDate").value || "2026-12-15");
     if (!range.length) return;
     range.forEach(function(r) { ensureMonthExists(r.year, r.month); });
@@ -4243,11 +4370,10 @@ function renderSheet1() {
         prevGroup = st.group;
         var rowCls = "grp-" + st.group + (boundary ? " grp-first-row" : "") + (isMe ? " is-me" : "");
         var nameAttr = canEdit ? ' class="staff-fullname editable-name" onclick="openRenameStaffModal(' + st.id + ')" title="Nhấp để sửa"' : ' class="staff-fullname"';
-        var delBtn = (canEdit && !st.isAdmin) ? '<button type="button" class="btn-del-staff" onclick="promptDeleteStaff(' + st.id + ')" title="Bớt thành viên">✕</button>' : "";
 
         tbodyHtml += '<tr class="' + rowCls + '"><td class="col-sticky-name"><div class="name-row-flex"><div style="overflow:hidden;">' +
             '<div' + nameAttr + '><span class="stt-pill">' + realIdx + '</span>' + esc(st.name) + (isMe ? '<span class="me-badge">Tôi</span>' : "") + '</div>' +
-            '<div class="staff-role" style="padding-left:25px;">' + esc(st.roleTitle) + '</div></div>' + delBtn + '</div></td>';
+            '<div class="staff-role" style="padding-left:25px;">' + esc(st.roleTitle) + '</div></div>' + '</div></td>';
 
         range.forEach(function(dr) {
             var cellRaw = (appState.schedules[dr.monthKey] && appState.schedules[dr.monthKey][st.id] && appState.schedules[dr.monthKey][st.id][dr.day]) || null;
@@ -4363,6 +4489,9 @@ function setReqFormType(mode) {
     $("leaveTypeGroup").classList.toggle("hidden", mode !== "LEAVE");
     $("swapShiftGroup").classList.toggle("hidden", mode !== "SWAP");
     $("swapPartnerGroup").classList.toggle("hidden", mode !== "SWAP");
+    $("leaveEndGroup").classList.toggle("hidden", mode !== "LEAVE");
+    $("reqDateLabel").innerText = mode === "LEAVE" ? "Từ ngày" : "Ngày đăng ký";
+    updateLeaveRangeHint();
 }
 function populatePartnerDropdown() {
     var sel = $("reqPartnerSelect");
@@ -4374,7 +4503,149 @@ function populatePartnerDropdown() {
     });
     sel.innerHTML = html;
 }
+// ===== V3.5: đăng ký nghỉ nhiều ngày liên tiếp (mỗi ngày là 1 đơn, chung groupId) =====
+var LEAVE_MAX_DAYS = 31;
+function dmy(ds) { var p = parseDateStr(ds); return pad2(p.day) + "/" + pad2(p.month) + "/" + p.year; }
+function dm(ds) { var p = parseDateStr(ds); return pad2(p.day) + "/" + pad2(p.month); }
+// Tính đủ mọi ngày trong đợt (kể cả Chủ nhật / ngày đã nghỉ); phần vượt mức tháng được xét khi duyệt.
+function isPastThisMonth(ds, today) { return ds < today && ds.slice(0, 7) === today.slice(0, 7); }
+function planLeaveDays(from, to) {
+    var days = getDateRange(from, to);
+    days.forEach(function(r) { ensureMonthExists(r.year, r.month); });
+    return { days: days };
+}
+function updateLeaveRangeHint() {
+    var box = $("leaveRangeHint");
+    if (!box) return;
+    var from = $("reqTargetDate").value, end = $("reqEndDate");
+    end.min = from || "";
+    if (end.value && from && end.value < from) end.value = "";
+    var to = end.value, show = reqFormMode === "LEAVE" && from && to && to > from && currentUser;
+    box.classList.toggle("hidden", !show);
+    if (!show) return;
+    if (to > addDaysStr(from, LEAVE_MAX_DAYS - 1)) { box.textContent = "Tối đa " + LEAVE_MAX_DAYS + " ngày cho một lần đăng ký."; return; }
+    var plan = planLeaveDays(from, to);
+    box.textContent = "Đăng ký " + plan.days.length + " ngày nghỉ (" + dm(from) + " → " + dm(to) + ").";
+}
+function requestGroup(req) {
+    if (!req.groupId) return [req];
+    return appState.requests.filter(function(r) { return r.groupId === req.groupId && r.senderId === req.senderId && r.status === req.status; })
+        .sort(function(a, b) { return a.targetDate < b.targetDate ? -1 : 1; });
+}
+function groupDateText(list) {
+    var a = list[0].targetDate, b = list[list.length - 1].targetDate;
+    return list.length > 1 ? (dm(a) + " → " + dmy(b) + " (" + list.length + " ngày)") : dmy(a);
+}
+// Số ngày nghỉ của từng tháng nếu duyệt cả nhóm (chỉ đọc lịch)
+function groupRestByMonth(list) {
+    var months = {};
+    list.forEach(function(r) {
+        var mk = toMonthKey(r.year, r.month);
+        ensureMonthExists(r.year, r.month);
+        var auto = isAutoLeaveMonth(r.year, r.month);
+        if (!months[mk]) months[mk] = {
+            year: r.year, month: r.month, auto: auto, add: 0, items: [], quota: getMonthQuota(r.year, r.month),
+            now: auto ? restLoadExcept(r.senderId, r.year, r.month, 0) : countRestInMonthExcept(r.senderId, r.year, r.month, 0)
+        };
+        var c = (appState.schedules[mk][r.senderId] || {})[r.day];
+        var already = c && (c.code === "N" || c.code === "NB" || (auto && c.autoP));
+        if (!already) months[mk].add += (auto && c && c.code === "HC/2") ? 0.5 : 1;
+        months[mk].items.push(r);
+    });
+    return Object.keys(months).sort().map(function(k) {
+        var m = months[k];
+        m.total = m.now + m.add;
+        m.over = Math.max(0, Math.min(m.add, m.total - m.quota.offQuota));
+        return m;
+    });
+}
+function reviewGroup(list, decision) {
+    var first = list[0], who = first.senderName, range = groupDateText(list);
+    if (decision === "APPROVED") {
+        if (first.senderId === currentUser.id) { showZaloToast("Không thể tự duyệt", "Đơn của chính bạn cần người quản lý còn lại xác nhận."); return; }
+        for (var i = 0; i < list.length; i++) {
+            var r = list[i], mk = toMonthKey(r.year, r.month);
+            ensureMonthExists(r.year, r.month);
+            if (!appState.schedules[mk][r.senderId]) { showZaloToast("Không thể duyệt", "Người gửi không còn trong bảng lịch."); return; }
+            var cur = appState.schedules[mk][r.senderId][r.day];
+            if (r.currentShift !== "Chưa xếp" && cur && cur.code !== r.currentShift) {
+                showZaloToast("Lịch đã thay đổi", "Ngày " + dm(r.targetDate) + ": ca của " + who + " nay là [" + cur.code + "], khác lúc gửi đơn. Hãy từ chối và nhờ gửi lại.");
+                return;
+            }
+        }
+        var toLeave = [];
+        if (first.leaveCode === "N" || first.leaveCode === "NB") {
+            var months = groupRestByMonth(list);
+            for (var j = 0; j < months.length; j++) {
+                var m = months[j];
+                if (!m.over) continue;
+                var lv = getAnnualLeaveInfo(getStaffById(first.senderId), m.year, m.month);
+                var head = "⚠️ " + who + " nghỉ quá số ngày của tháng " + m.month + "/" + m.year + ": sẽ là " + m.total + "/" + m.quota.offQuota + " ngày.\nPhép năm còn lại: " + lv.remain + " ngày.\n\n";
+                if (m.auto) {
+                    if (!confirm(head + "• OK: cho phép và tính thêm " + m.over + " ngày phép\n• Cancel: chưa duyệt, đơn vẫn chờ")) return;
+                } else if (confirm(head + "Bạn có muốn TRỪ PHÉP NĂM cho " + m.over + " ngày vượt không?\n• OK: trừ phép năm (ô thành P)\n• Cancel: vẫn cho phép nghỉ, tính vào nghỉ bù và cảnh báo viền đỏ")) {
+                    toLeave = toLeave.concat(m.items.slice(-Math.ceil(m.over)));
+                }
+            }
+        }
+        recordUndoSnapshot();
+        list.forEach(function(r) {
+            var mk = toMonthKey(r.year, r.month);
+            if (toLeave.indexOf(r) >= 0) r.leaveCode = "P";
+            r.status = "APPROVED";
+            r.reviewedBy = currentUser.name + " (" + currentUser.roleTitle + ")";
+            var old = appState.schedules[mk][r.senderId][r.day] || { code: r.currentShift, published: true };
+            appState.schedules[mk][r.senderId][r.day] = { code: r.leaveCode, baseCode: old.baseCode || r.currentShift, subNote: "", published: old.published };
+        });
+    } else {
+        list.forEach(function(r) { r.status = "REJECTED"; r.reviewedBy = currentUser.name + " (" + currentUser.roleTitle + ")"; });
+    }
+    var ok = decision === "APPROVED";
+    var t = (ok ? "CHO PHÉP" : "KHÔNG CHO PHÉP") + " yêu cầu của " + who;
+    var b = currentUser.name + (ok ? " đã cho phép " + who + " nghỉ " + range + "." : " đã từ chối yêu cầu nghỉ " + range + " của " + who + ".");
+    pushNotification(t, b);
+    saveState(true, t, b);
+    refreshAllUI();
+}
+function submitLeaveRange(from, to) {
+    var sys = parseDateStr(getRealTodayStrSafe()), pf = parseDateStr(from);
+    if ((sys.year * 12 + sys.month) - (pf.year * 12 + pf.month) >= 3) { showZaloToast("Quá thời hạn", "Không đăng ký cho tháng đã quá 3 tháng."); return; }
+    if (to > addDaysStr(from, LEAVE_MAX_DAYS - 1)) { showZaloToast("Quá dài", "Tối đa " + LEAVE_MAX_DAYS + " ngày cho một lần đăng ký."); return; }
+    var plan = planLeaveDays(from, to);
+    var reason = $("reqReasonText").value.trim(), leaveCode = $("reqLeaveCode").value;
+    var now = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    var old = editingReqId && appState.requests.find(function(r) { return r.id === editingReqId; });
+    var edited = false, createdAt = now;
+    if (old && old.senderId === currentUser.id && old.status === "PENDING") {
+        var ids = requestGroup(old).map(function(r) { return r.id; });
+        appState.requests = appState.requests.filter(function(r) { return ids.indexOf(r.id) < 0; });
+        edited = true; createdAt = old.createdAt;
+    }
+    var stamp = Date.now(), groupId = plan.days.length > 1 ? "grp_" + stamp + "_" + Math.random().toString(36).slice(2, 5) : "";
+    var items = plan.days.map(function(d, i) {
+        var row = appState.schedules[d.monthKey][currentUser.id], cell = row && row[d.day];
+        var item = {
+            id: "req_" + stamp + "_" + i + "_" + Math.random().toString(36).slice(2, 5),
+            senderId: currentUser.id, senderName: currentUser.name, senderRole: currentUser.roleTitle,
+            type: "LEAVE", targetDate: d.dateStr, year: d.year, month: d.month, day: d.day,
+            currentShift: (cell && cell.published) ? cell.code : "Chưa xếp", leaveCode: leaveCode, targetShift: $("reqTargetShift").value, partnerId: null,
+            reason: reason, status: "PENDING", reviewedBy: null, createdAt: createdAt
+        };
+        if (groupId) item.groupId = groupId;
+        if (edited) item.editedAt = now;
+        return item;
+    });
+    appState.requests = items.concat(appState.requests);
+    cancelEditRequest();
+    var range = groupDateText(items);
+    var t = edited ? currentUser.name + " đã sửa đăng ký" : "Yêu cầu mới từ " + currentUser.name;
+    var b = currentUser.name + " vừa đăng ký nghỉ (" + leaveCode + ") " + range + ".";
+    pushNotification(t, b);
+    saveState(true, t, b);
+    renderSheet2();
+}
 function updateFormShiftPreview() {
+    updateLeaveRangeHint();
     var dateStr = $("reqTargetDate").value;
     var badge = $("formSenderCurrentShift");
     if (!dateStr || !currentUser) { badge.innerText = "Chọn ngày đăng ký"; return; }
@@ -4387,6 +4658,14 @@ function updateFormShiftPreview() {
 function submitRequestForm() {
     var targetDate = $("reqTargetDate").value;
     if (!targetDate) { showZaloToast("Thiếu thông tin", "Vui lòng chọn ngày đăng ký."); return; }
+    if (reqFormMode === "LEAVE") {
+        var endDate = $("reqEndDate").value;
+        var editing = editingReqId && appState.requests.find(function(r) { return r.id === editingReqId; });
+        if ((endDate && endDate > targetDate) || (editing && editing.groupId)) {
+            submitLeaveRange(targetDate, endDate > targetDate ? endDate : targetDate);
+            return;
+        }
+    }
     var p = parseDateStr(targetDate);
     var sys = parseDateStr(getRealTodayStrSafe());
     if ((sys.year * 12 + sys.month) - (p.year * 12 + p.month) >= 3) { showZaloToast("Quá thời hạn", "Không đăng ký cho tháng đã quá 3 tháng."); return; }
@@ -4426,6 +4705,7 @@ function submitRequestForm() {
         createdAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
     });
     $("reqReasonText").value = "";
+    $("reqEndDate").value = "";
     var desc = (reqFormMode === "LEAVE")
         ? ("đăng ký nghỉ (" + leaveCode + ") ngày " + pad2(p.day) + "/" + pad2(p.month) + "/" + p.year)
         : ("đăng ký đổi sang ca [" + targetShift + "] ngày " + pad2(p.day) + "/" + pad2(p.month) + "/" + p.year);
@@ -4439,7 +4719,9 @@ function startEditRequest(id) {
     if (!req || req.senderId !== currentUser.id || req.status !== "PENDING") return;
     editingReqId = req.id;
     setReqFormType(req.type);
-    $("reqTargetDate").value = req.targetDate;
+    var grp = requestGroup(req);
+    $("reqTargetDate").value = grp[0].targetDate;
+    $("reqEndDate").value = grp.length > 1 ? grp[grp.length - 1].targetDate : "";
     $("reqLeaveCode").value = req.leaveCode || "P";
     $("reqTargetShift").value = req.targetShift || "K1";
     populatePartnerDropdown();
@@ -4459,16 +4741,19 @@ function cancelEditRequest() {
     $("btnCancelEdit").classList.add("hidden");
     $("btnSubmitReqLabel").innerText = "Gửi thông báo lên khung chat";
     $("reqReasonText").value = "";
+    $("reqEndDate").value = "";
+    updateLeaveRangeHint();
 }
 function recallRequest(id) {
     var idx = appState.requests.findIndex(function(r) { return r.id === id; });
     if (idx === -1) return;
     var req = appState.requests[idx];
     if (req.senderId !== currentUser.id) return;
-    if (editingReqId === id) cancelEditRequest();
-    appState.requests.splice(idx, 1);
+    var grp = requestGroup(req), ids = grp.map(function(r) { return r.id; });
+    if (ids.indexOf(editingReqId) >= 0) cancelEditRequest();
+    appState.requests = appState.requests.filter(function(r) { return ids.indexOf(r.id) < 0; });
     if (req.status === "PENDING") {
-        var t = currentUser.name + " đã thu hồi đăng ký", b = "Thu hồi yêu cầu ngày " + pad2(req.day) + "/" + pad2(req.month) + "/" + req.year + ".";
+        var t = currentUser.name + " đã thu hồi đăng ký", b = "Thu hồi yêu cầu ngày " + groupDateText(grp) + ".";
         pushNotification(t, b);
         saveState(true, t, b);
     } else {
@@ -4480,6 +4765,8 @@ function reviewRequest(id, decision) {
     if (!isEffectiveAdmin()) { showZaloToast("Không đủ quyền", "Chỉ Trưởng phòng hoặc Trợ lý mới xác nhận đơn."); return; }
     var req = appState.requests.find(function(r) { return r.id === id; });
     if (!req || req.status !== "PENDING") return;
+    var grp = requestGroup(req);
+    if (grp.length > 1) { reviewGroup(grp, decision); return; }
     if (decision === "APPROVED" && req.senderId === currentUser.id) {
         showZaloToast("Không thể tự duyệt", "Đơn của chính bạn cần người quản lý còn lại xác nhận.");
         return;
@@ -4663,20 +4950,30 @@ function renderSheet2() {
     populatePartnerDropdown();
     updateFormShiftPreview();
     var sys = getRealTodayStrSafe();
-    var pending = appState.requests.filter(function(r) { return r.targetDate >= sys && r.status === "PENDING"; }).length;
+    var seen = {}, cards = [];
+    appState.requests.forEach(function(r) {
+        var key = r.groupId ? r.groupId + "|" + r.senderId + "|" + r.status : r.id;
+        if (seen[key]) return;
+        var g = requestGroup(r);
+        if (g[g.length - 1].targetDate < sys) return;
+        seen[key] = true;
+        cards.push(g);
+    });
+    var pending = cards.filter(function(g) { return g[0].status === "PENDING"; }).length;
     var counter = $("pendingReqCounter");
     counter.innerText = pending;
     counter.classList.toggle("hidden", pending === 0);
     var bnc = $("bnavReqCounter");
     if (bnc) { bnc.innerText = pending; bnc.classList.toggle("hidden", pending === 0); }
 
-    var list = appState.requests.filter(function(r) { return r.targetDate >= sys; });
+    var list = cards;
     $("chatCountBadge").innerText = list.length + " đơn";
     var feed = $("chatFeedList");
     if (!list.length) {
         feed.innerHTML = '<div style="text-align:center;padding:32px 12px;color:#94a3b8;">Chưa có đơn đăng ký nghỉ hoặc đổi ca nào sắp tới.</div>';
     } else {
-        feed.innerHTML = list.map(function(req) {
+        feed.innerHTML = list.map(function(grp) {
+            var req = grp[0], isRange = grp.length > 1;
             var isSender = req.senderId === currentUser.id;
             var isAdmin = isEffectiveAdmin();
             var partner = req.partnerId ? getStaffById(req.partnerId) : null;
@@ -4695,6 +4992,15 @@ function renderSheet2() {
                 var tw = countRestInMonthExcept(req.senderId, req.year, req.month, req.day) + 1;
                 if (tw > qw.offQuota) overWarn = '<div style="margin-top:4px;color:#b91c1c;font-weight:800;">⚠️ Nghỉ vượt mức: sẽ là ' + tw + '/' + qw.offQuota + ' ngày (CN + bù). Khi cho phép sẽ hỏi có trừ phép năm không.</div>';
             }
+            var codes = grp.map(function(r) { return r.currentShift; }).filter(function(c, i, a) { return a.indexOf(c) === i; }).join(", ");
+            if (isRange) {
+                overWarn = "";
+                if (isAdmin && req.status === "PENDING" && (req.leaveCode === "N" || req.leaveCode === "NB")) {
+                    groupRestByMonth(grp).forEach(function(m) {
+                        if (m.over) overWarn += '<div style="margin-top:4px;color:#b91c1c;font-weight:800;">⚠️ Tháng ' + m.month + ' nghỉ vượt mức: sẽ là ' + m.total + '/' + m.quota.offQuota + ' ngày (CN + bù).</div>';
+                    });
+                }
+            }
             var actions = "";
             if (req.reviewedBy) actions += '<span style="font-size:11px;color:#475569;margin-right:auto;">Xác nhận bởi: <strong>' + esc(req.reviewedBy) + '</strong></span>';
             if (isSender) {
@@ -4710,7 +5016,7 @@ function renderSheet2() {
                 '<span style="font-size:11px;color:#64748b;"> • ' + esc(req.senderRole) + ' • Lúc ' + esc(req.createdAt) + (req.editedAt ? " (Sửa " + esc(req.editedAt) + ")" : "") + '</span></div>' + statusPill + '</div>' +
                 '<div class="req-body"><div style="font-weight:800;color:#1e40af;margin-bottom:2px;">' + typeLabel + '</div>' +
                 overWarn +
-                '<div>• Ngày: <strong>' + pad2(req.day) + '/' + pad2(req.month) + '/' + req.year + '</strong> (Lịch hiện tại: <strong>' + esc(req.currentShift) + '</strong>)</div>' +
+                '<div>• Ngày: <strong>' + groupDateText(grp) + '</strong> (Lịch hiện tại: <strong>' + esc(codes) + '</strong>)</div>' +
                 (partner ? '<div>• Đổi cùng: <strong>' + esc(partner.name) + '</strong></div>' : "") +
                 '<div>• Lý do: <em style="color:#475569;">' + esc(req.reason || "(Không ghi lý do)") + '</em></div></div>' +
                 (actions ? '<div class="req-actions">' + actions + '</div>' : "") + '</div>';
@@ -5815,7 +6121,7 @@ function mobAppendCal() {
         var r = mobResolve(st.id, y, m, d, canEdit);
         if (r.kind !== "OK") none++; else if (isWorkedCode(r.code)) work++; else off++;
         var viol = (canEdit && r.kind === "OK") ? checkK3ToHCViolation(st.id, y, m, d, r.code).violated : false;
-        var cls = "mc-cell" + (r.kind === "OK" ? " mc-" + String(r.code).replace("/", "") : " mc-none") + (meta.isSunday ? " mc-sun" : "") + (ds === today ? " mc-today" : "") + (viol ? " mc-viol" : "") + (ds < today ? " mc-past" : "");
+        var cls = "mc-cell" + (r.kind === "OK" ? " mc-" + String(r.code).replace("/", "") : " mc-none") + (meta.isSunday ? " mc-sun" : "") + (ds === today ? " mc-today" : "") + (viol ? " mc-viol" : "") + (isPastThisMonth(ds, today) ? " mc-past" : "");
         var lab = r.kind === "OK" ? (MC_LABEL[r.code] || r.code) : (r.kind === "EMPTY" ? "Chưa xếp" : "—");
         var inner = '<div class="mc-top"><span class="mc-d">' + d + '</span>' + (r.kind === "OK" && r.duty ? '<span class="mc-duty">Trực</span>' : "") + '</div>' +
             '<div class="mc-lab">' + esc(lab) + (viol ? " ⚠️" : "") + '</div>' + (r.note ? '<div class="mc-note">' + esc(r.note) + '</div>' : "");
@@ -5849,7 +6155,7 @@ mobRenderDay = function() {
     var out = _origMobRenderDayCard.apply(this, arguments);
     try {
         var body = $("mobDayBody"), today = mobToday();
-        body.setAttribute("data-when", mobDate < today ? "past" : (mobDate === today ? "today" : "future"));
+        body.setAttribute("data-when", isPastThisMonth(mobDate, today) ? "past" : (mobDate === today ? "today" : "future"));
         if (currentUser && getStaffById(currentUser.id)) {
             var shiftName = function(ds) {
                 var p = parseDateStr(ds), r = mobResolve(currentUser.id, p.year, p.month, p.day, isEffectiveAdmin());
@@ -5880,6 +6186,76 @@ renderMobileSchedule = function() {
     if (box && window.MutationObserver) new MutationObserver(place).observe(box, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", place);
     place();
+})();
+
+// ===== V3.5: bong bóng chat (dưới 960px) — dùng lại đúng khung "Trò chuyện chung", không đổi dữ liệu =====
+(function() {
+    var SEEN_KEY = "pc_dg_chatseen" + KEY_SUF;
+    var pane = $("pane-chat");
+    if (!pane) return;
+    var home = pane.parentNode, open = false;
+    document.body.insertAdjacentHTML("beforeend",
+        '<button type="button" id="chatFab" class="no-print" aria-label="Mở khung chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg><b class="hidden"></b></button>' +
+        '<div id="chatSheet" class="hidden no-print" role="dialog" aria-label="Trò chuyện chung"><div class="cs-box"><div class="cs-head"><span>Trò chuyện chung</span><button type="button" class="cs-close" aria-label="Đóng">✕</button></div></div></div>');
+    var fab = $("chatFab"), sheet = $("chatSheet"), box = sheet.firstChild, badge = fab.querySelector("b");
+    function seen() { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch (e) { return 0; } }
+    function markSeen() {
+        var t = chatList().reduce(function(a, m) { return Math.max(a, m.t || 0); }, seen());
+        try { localStorage.setItem(SEEN_KEY, String(t)); } catch (e) {}
+    }
+    function update() {
+        if (!currentUser) return;
+        var paneShown = !open && !$("view-sheet2").classList.contains("hidden") && !pane.classList.contains("hidden");
+        if (open || paneShown) markSeen();
+        var last = seen();
+        var n = chatList().filter(function(m) { return (m.t || 0) > last && m.senderId !== currentUser.id; }).length;
+        badge.textContent = n > 99 ? "99+" : String(n);
+        badge.classList.toggle("hidden", !n);
+        fab.classList.toggle("hidden", open || paneShown);
+    }
+    function openChat() {
+        if (open) return;
+        open = true;
+        box.appendChild(pane);
+        pane.classList.remove("hidden");
+        sheet.classList.remove("hidden");
+        document.body.classList.add("chat-open");
+        renderChat(true);
+        fit();
+        update();
+    }
+    function closeChat() {
+        if (!open) return;
+        open = false;
+        home.appendChild(pane);
+        pane.classList.toggle("hidden", !$("subtab-chat").classList.contains("active"));
+        sheet.classList.add("hidden");
+        sheet.style.cssText = "";
+        document.body.classList.remove("chat-open");
+        update();
+    }
+    // bàn phím ảo: khung chat co theo vùng còn nhìn thấy
+    function fit() {
+        var v = window.visualViewport;
+        if (!open || !v) return;
+        sheet.style.top = v.offsetTop + "px";
+        sheet.style.bottom = "auto";
+        sheet.style.height = v.height + "px";
+        box.style.height = v.height < window.innerHeight * 0.75 ? "100%" : "";
+    }
+    fab.addEventListener("click", openChat);
+    box.querySelector(".cs-close").addEventListener("click", closeChat);
+    sheet.addEventListener("click", function(e) { if (e.target === sheet) closeChat(); });
+    window.addEventListener("resize", function() { if (innerWidth >= 960) closeChat(); else fit(); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+    var _renderChat = renderChat;
+    renderChat = function() { var out = _renderChat.apply(this, arguments); update(); return out; };
+    var _switchMode = switchSheet2Mode;
+    switchSheet2Mode = function() { var out = _switchMode.apply(this, arguments); update(); return out; };
+    var _doSwitch = doSwitchSheet;
+    doSwitchSheet = function() { var out = _doSwitch.apply(this, arguments); update(); return out; };
+    if (!seen()) try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) {}
+    update();
 })();
 
 // ===== V3.0-preview: chế độ tối / sáng (mặc định sáng) =====
