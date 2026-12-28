@@ -6,7 +6,7 @@
    ============================================================================ */
 "use strict";
 
-var SW_VERSION = "3.5";
+var SW_VERSION = "3.8";
 var CACHE_NAME = "pcdg-shell-v" + SW_VERSION;
 var META_CACHE = "pcdg-meta";
 var BADGE_KEY = "./__badge_count";

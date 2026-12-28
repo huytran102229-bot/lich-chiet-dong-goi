@@ -1627,6 +1627,50 @@ body #view-sheet1 .mob-today{min-height:44px!important}
 body .bell-btn,body .modal-head button{min-width:44px}
 }
 @media print{#chatFab,#chatSheet{display:none!important}}
+/* ===== V3.7: viền cảnh báo mảnh (điện thoại + máy tính) ===== */
+.cell-violation{border:1px solid #dc2626!important;box-shadow:none!important;animation:none!important}
+.cell-goldrun{box-shadow:none}
+.cell-goldrun::after{inset:-1px;padding:2px}
+.mob-row.mob-viol{box-shadow:inset 0 0 0 1px #dc2626}
+.mc-viol{box-shadow:none}
+/* ===== V3.7: ô ngày "Thứ, dd/mm/yyyy" và bong bóng chat (chỉ dưới 960px) ===== */
+.vn-date{display:contents}
+.vn-date-text{display:none}
+@media screen and (max-width:959px){
+.cell-violation{border:1px solid #dc2626!important;box-shadow:none!important;animation:none!important}
+.cell-goldrun{box-shadow:none}
+.cell-goldrun::after{inset:-1px;padding:2px}
+.mob-row.mob-viol{box-shadow:inset 0 0 0 1px #dc2626}
+.mc-viol{box-shadow:none}
+#reqFormCard .vn-date-col,#reqFormCard #leaveEndGroup{min-width:0;align-self:end}
+.vn-date{display:block;position:relative;min-width:0}
+.vn-date input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;opacity:0;z-index:1;cursor:pointer;-webkit-appearance:none;appearance:none}
+.vn-date input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}
+.vn-date-text{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 6px;overflow:hidden;border:1px solid var(--au-line);border-radius:13px;background:#fff;color:var(--au-ink);font-weight:700;font-size:clamp(12.5px,3.6vw,15px);white-space:nowrap}
+#uploadModal .vn-date,#uploadModal div:has(> .vn-date){min-width:0}
+.vn-date-text.empty{font-weight:600;opacity:.6}
+.vn-date input:focus-visible + .vn-date-text{outline:2px solid #10B981;outline-offset:1px}
+html[data-theme="dark"] body .vn-date-text{background:#303E50;border-color:#465266;color:#E2E8F0}
+.s1-toolbar .range .vn-date{flex:1 1 0;min-width:0}
+#reqFormCard .leave-end-note{display:none}
+/* chữ trong khung thông báo ở chế độ tối */
+html[data-theme="dark"] .zalo-toast > div:first-child > span:first-child{color:#8EC5FF!important}
+html[data-theme="dark"] .zalo-toast > div:nth-child(2){color:#F1F5F9!important}
+html[data-theme="dark"] .zalo-toast > div:nth-child(3){color:#CBD5E1!important}
+/* công tắc bong bóng chat */
+#fabSwitchRow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:2px 0 8px;font-weight:700;font-size:14px;cursor:pointer}
+#fabSwitchRow.hidden{display:none}
+#fabSwitchRow input{appearance:none;-webkit-appearance:none;width:52px;height:30px;flex:none;margin:0;border-radius:15px;background:#b6c2cc;position:relative;cursor:pointer;transition:background .2s}
+#fabSwitchRow input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:transform .2s}
+#fabSwitchRow input:checked{background:#10B981}
+#fabSwitchRow input:checked::after{transform:translateX(22px)}
+#chatFab{z-index:71;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#chatFab.moved{right:auto!important;bottom:auto!important;
+left:clamp(calc(6px + env(safe-area-inset-left)),calc(var(--fx) * (100vw - 56px)),calc(100vw - 62px - env(safe-area-inset-right)));
+top:clamp(calc(6px + env(safe-area-inset-top)),calc(var(--fy) * (100vh - 56px)),calc(100vh - 62px - env(safe-area-inset-bottom)));
+top:clamp(calc(6px + env(safe-area-inset-top)),calc(var(--fy) * (100dvh - 56px)),calc(100dvh - 62px - env(safe-area-inset-bottom)))}
+}
+@media screen and (min-width:960px){#fabSwitchRow{display:none}}
 </style>
 </head>
 <body>
@@ -1688,9 +1732,9 @@ body .bell-btn,body .modal-head button{min-width:44px}
         <div class="tb-row">
             <div class="control-row">
                 <div class="range">
-                    <input type="date" id="viewStartDate" class="input-control" onchange="onRangeInputChange()">
+                    <div class="vn-date"><input type="date" id="viewStartDate" class="input-control" onchange="onRangeInputChange()"><span class="vn-date-text" aria-hidden="true"></span></div>
                     <span class="arrow">→</span>
-                    <input type="date" id="viewEndDate" class="input-control" onchange="onRangeInputChange()">
+                    <div class="vn-date"><input type="date" id="viewEndDate" class="input-control" onchange="onRangeInputChange()"><span class="vn-date-text" aria-hidden="true"></span></div>
                 </div>
                 <div class="chips">
                     <button type="button" class="btn-chip" onclick="applyQuickRange('next7')">7 ngày</button>
@@ -1745,7 +1789,7 @@ body .bell-btn,body .modal-head button{min-width:44px}
                         <option value="P">Phép (P)</option>
                     </select>
                     <span class="lbl">Từ ngày</span>
-                    <input type="date" id="cycleFromDate" class="input-control sm">
+                    <div class="vn-date"><input type="date" id="cycleFromDate" class="input-control sm"><span class="vn-date-text" aria-hidden="true"></span></div>
                     <button type="button" class="btn btn-warning sm" onclick="applyManualGroupSchedule()" title="Áp dụng cho đúng ngày đã chọn ở ô Từ ngày"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Áp dụng</button>
                     <button type="button" class="btn btn-dark sm" onclick="applyCycleFromDate()" title="Lịch từ ngày đã chọn trở về sau được tính tiếp theo chu kỳ 3 ngày"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></svg> Xếp từ ngày này</button>
                 </div>
@@ -1825,13 +1869,13 @@ body .bell-btn,body .modal-head button{min-width:44px}
                 </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="form-group">
-                <div>
+                <div class="vn-date-col">
                     <label class="form-label" id="reqDateLabel">Từ ngày</label>
-                    <input type="date" id="reqTargetDate" class="input-control" style="width:100%;" onchange="updateFormShiftPreview()">
+                    <div class="vn-date"><input type="date" id="reqTargetDate" class="input-control" style="width:100%;" onchange="updateFormShiftPreview()"><span class="vn-date-text" aria-hidden="true"></span></div>
                 </div>
                 <div id="leaveEndGroup">
-                    <label class="form-label">Đến ngày <span style="font-weight:400;color:#94a3b8;">(nghỉ nhiều ngày)</span></label>
-                    <input type="date" id="reqEndDate" class="input-control" style="width:100%;" onchange="updateLeaveRangeHint()">
+                    <label class="form-label">Đến ngày <span class="leave-end-note" style="font-weight:400;color:#94a3b8;">(nghỉ nhiều ngày)</span></label>
+                    <div class="vn-date"><input type="date" id="reqEndDate" class="input-control" style="width:100%;" onchange="updateLeaveRangeHint()"><span class="vn-date-text" aria-hidden="true"></span></div>
                 </div>
                 <div id="leaveTypeGroup">
                     <label class="form-label">Loại nghỉ</label>
@@ -1875,6 +1919,7 @@ body .bell-btn,body .modal-head button{min-width:44px}
                 </div>
                 <span id="chatCountBadge" class="status-pill pill-blue">0 mục</span>
             </div>
+            <label id="fabSwitchRow" class="hidden no-print"><span>Bong bóng chat</span><input type="checkbox" id="fabSwitch" role="switch" checked></label>
             <div id="pane-req">
                 <div id="chatFeedList" class="chat-feed"></div>
             </div>
@@ -2080,8 +2125,8 @@ body .bell-btn,body .modal-head button{min-width:44px}
         </div>
         <div class="modal-body">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                <div><label class="form-label">Từ ngày</label><input type="date" id="uploadFromInput" class="input-control" style="width:100%;"></div>
-                <div><label class="form-label">Đến hết ngày</label><input type="date" id="uploadToInput" class="input-control" style="width:100%;"></div>
+                <div><label class="form-label">Từ ngày</label><div class="vn-date"><input type="date" id="uploadFromInput" class="input-control" style="width:100%;"><span class="vn-date-text" aria-hidden="true"></span></div></div>
+                <div><label class="form-label">Đến hết ngày</label><div class="vn-date"><input type="date" id="uploadToInput" class="input-control" style="width:100%;"><span class="vn-date-text" aria-hidden="true"></span></div></div>
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-outline" onclick="closeUploadModal()">Hủy</button>
@@ -2207,7 +2252,7 @@ var KEY_SUF = IS_PREVIEW ? "_preview" : "";
 var DEFAULT_ROOM = IS_PREVIEW ? "p-chiet-dong-goi-preview" : "p-chiet-dong-goi-main";
 // "Hoàn Thiện": số hiển thị trùng số nội bộ (V3.x). Mỗi lần sửa: tăng APP_VERSION (3.1, 3.2...) và SW_VERSION trong sw.js.
 var APP_NAME = "Hoàn Thiện";
-var APP_VERSION = "3.5";
+var APP_VERSION = "3.8";
 function verLabel(v) { var p = String(v).split("."); return "V" + p[0] + "." + (p[1] || "0"); }
 
 function $(id) { return document.getElementById(id); }
@@ -6194,6 +6239,9 @@ renderMobileSchedule = function() {
     var pane = $("pane-chat");
     if (!pane) return;
     var home = pane.parentNode, open = false;
+    // V3.7: bật/tắt và vị trí bong bóng, nhớ riêng trên từng máy
+    var ON_KEY = "pc_dg_fabon" + KEY_SUF, POS_KEY = "pc_dg_fabpos" + KEY_SUF, fabOn = true, drag = null, dragged = false;
+    try { fabOn = localStorage.getItem(ON_KEY) !== "0"; } catch (e) {}
     document.body.insertAdjacentHTML("beforeend",
         '<button type="button" id="chatFab" class="no-print" aria-label="Mở khung chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg><b class="hidden"></b></button>' +
         '<div id="chatSheet" class="hidden no-print" role="dialog" aria-label="Trò chuyện chung"><div class="cs-box"><div class="cs-head"><span>Trò chuyện chung</span><button type="button" class="cs-close" aria-label="Đóng">✕</button></div></div></div>');
@@ -6211,7 +6259,8 @@ renderMobileSchedule = function() {
         var n = chatList().filter(function(m) { return (m.t || 0) > last && m.senderId !== currentUser.id; }).length;
         badge.textContent = n > 99 ? "99+" : String(n);
         badge.classList.toggle("hidden", !n);
-        fab.classList.toggle("hidden", open || paneShown);
+        fab.classList.toggle("hidden", !fabOn || open || paneShown);
+        $("fabSwitchRow").classList.toggle("hidden", !$("subtab-chat").classList.contains("active"));
     }
     function openChat() {
         if (open) return;
@@ -6243,7 +6292,45 @@ renderMobileSchedule = function() {
         sheet.style.height = v.height + "px";
         box.style.height = v.height < window.innerHeight * 0.75 ? "100%" : "";
     }
-    fab.addEventListener("click", openChat);
+    function place(fx, fy) {
+        fab.style.setProperty("--fx", fx);
+        fab.style.setProperty("--fy", fy);
+        fab.classList.add("moved");
+    }
+    function share(v, total) { return Math.min(1, Math.max(0, v / Math.max(1, total))); }
+    try { var pos = JSON.parse(localStorage.getItem(POS_KEY)); if (pos && isFinite(pos.x) && isFinite(pos.y)) place(pos.x, pos.y); } catch (e) {}
+    fab.addEventListener("pointerdown", function(e) {
+        if (e.button > 0) return;
+        var r = fab.getBoundingClientRect();
+        drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, pos: null };
+        dragged = false;
+        try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    fab.addEventListener("pointermove", function(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8) return;
+        drag.moved = dragged = true;
+        drag.pos = { x: share(e.clientX - drag.dx, document.documentElement.clientWidth - 56), y: share(e.clientY - drag.dy, window.innerHeight - 56) };
+        place(drag.pos.x, drag.pos.y);
+    });
+    function endDrag(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (drag.pos) try { localStorage.setItem(POS_KEY, JSON.stringify(drag.pos)); } catch (err) {}
+        drag = null;
+    }
+    fab.addEventListener("pointerup", endDrag);
+    fab.addEventListener("pointercancel", endDrag);
+    fab.addEventListener("click", function(e) {
+        if (dragged && e.detail !== 0) { dragged = false; return; }
+        openChat();
+    });
+    var sw = $("fabSwitch");
+    sw.checked = fabOn;
+    sw.addEventListener("change", function() {
+        fabOn = sw.checked;
+        try { localStorage.setItem(ON_KEY, fabOn ? "1" : "0"); } catch (e) {}
+        update();
+    });
     box.querySelector(".cs-close").addEventListener("click", closeChat);
     sheet.addEventListener("click", function(e) { if (e.target === sheet) closeChat(); });
     window.addEventListener("resize", function() { if (innerWidth >= 960) closeChat(); else fit(); });
@@ -6258,6 +6345,33 @@ renderMobileSchedule = function() {
     update();
 })();
 
+// ===== V3.7: chữ "Thứ, dd/mm/yyyy" phủ trên ô ngày (chỉ hiển thị, giá trị ô giữ nguyên) =====
+(function() {
+    var DOW = ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    var proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    ["reqTargetDate", "reqEndDate", "viewStartDate", "viewEndDate", "cycleFromDate", "uploadFromInput", "uploadToInput"].forEach(function(id) {
+        var input = document.getElementById(id);
+        if (!input) return;
+        var text = input.nextElementSibling;
+        function paint() {
+            var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(proto.get.call(input));
+            text.textContent = m ? DOW[new Date(+m[1], m[2] - 1, +m[3]).getDay()] + ", " + m[3] + "/" + m[2] + "/" + m[1] : "Chọn ngày";
+            text.classList.toggle("empty", !m);
+        }
+        // Cập nhật cả khi code gán giá trị (mở app, sửa đơn, hủy sửa)
+        Object.defineProperty(input, "value", {
+            configurable: true,
+            get: function() { return proto.get.call(this); },
+            set: function(v) { proto.set.call(this, v); paint(); }
+        });
+        input.addEventListener("input", paint);
+        input.addEventListener("change", paint);
+        input.addEventListener("click", function() {
+            if (window.innerWidth < 960 && input.showPicker) { try { input.showPicker(); } catch (e) {} }
+        });
+        paint();
+    });
+})();
 // ===== V3.0-preview: chế độ tối / sáng (mặc định sáng) =====
 var THEME_KEY = "pc_dg_theme" + KEY_SUF;
 function applyTheme(mode) {
